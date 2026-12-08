@@ -26,8 +26,10 @@ export function buildHomepageMeetings(
   copy: AppCopy,
   locale: string,
   linkedAgendaByEventId: Record<string, LinkedAgendaDocument>,
-  _hasExtraNotices: boolean,
+  _hasExtraNotices?: boolean,
 ): MeetingItem[] {
+  void _seedMeetings;
+  void _hasExtraNotices;
   const meetingsCopy = toMeetingsCopy(copy);
 
   if (liveEvents.length) {

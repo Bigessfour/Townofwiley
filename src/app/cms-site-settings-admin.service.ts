@@ -186,7 +186,8 @@ export class CmsSiteSettingsAdminService {
       const message = error instanceof Error ? error.message : String(error);
       const meta = typeof input.metaDescription === 'string' ? input.metaDescription.trim() : '';
       if (meta && /unknown field|cannot query field|metaDescription/i.test(message)) {
-        const { metaDescription: _omit, ...withoutMeta } = input;
+        const withoutMeta = { ...input };
+        delete withoutMeta.metaDescription;
         const id = await run(withoutMeta);
         this.lastMutationWarning =
           'Saved, but metaDescription is not on the live CMS API yet and was skipped. ' +

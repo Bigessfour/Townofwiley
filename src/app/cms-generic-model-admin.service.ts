@@ -186,7 +186,7 @@ export class CmsGenericModelAdminService {
           );
           const id = response.data?.[createField]?.id;
           if (!id) {
-            throw new Error(`${model} record was not created.`);
+            throw new Error(`${model} record was not created.`, { cause: error });
           }
           this.recordOmittedFieldsWarning(model, omitted);
           this.logAdminSuccess('create', model, id);
@@ -256,7 +256,7 @@ export class CmsGenericModelAdminService {
           );
           const updatedId = response.data?.[updateField]?.id;
           if (!updatedId) {
-            throw new Error(`${model} record was not updated.`);
+            throw new Error(`${model} record was not updated.`, { cause: error });
           }
           this.recordOmittedFieldsWarning(model, omitted);
           this.logAdminSuccess('update', model, updatedId);
