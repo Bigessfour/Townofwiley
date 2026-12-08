@@ -752,6 +752,19 @@ export class CmsClerkRecordEditorComponent implements OnInit {
         savedId = await this.genericModel.createModel(active.model, input);
       }
 
+      const partialSaveWarning =
+        active.model === 'SiteSettings'
+          ? this.siteSettings.consumeLastMutationWarning()
+          : this.genericModel.consumeLastMutationWarning();
+      if (partialSaveWarning) {
+        this.messages.add({
+          severity: 'warn',
+          summary: 'Saved with skipped fields',
+          detail: partialSaveWarning,
+          life: 16_000,
+        });
+      }
+
       const savedFormSnapshot = { ...this.formValues() };
       const liveLink = buildClerkTaskLiveLink({
         taskId: active.id,

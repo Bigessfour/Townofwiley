@@ -90,6 +90,15 @@ export interface SiteSettingsInput {
 export class CmsSiteSettingsAdminService {
   private readonly staffAuth = inject(StaffAuthService);
 
+  /** Clerk-facing note when metaDescription was skipped on save. Cleared on read. */
+  private lastMutationWarning: string | null = null;
+
+  consumeLastMutationWarning(): string | null {
+    const warning = this.lastMutationWarning;
+    this.lastMutationWarning = null;
+    return warning;
+  }
+
   async listSiteSettings(limit = 1): Promise<Record<string, unknown>[]> {
     await requireAuthenticatedAdmin(this.staffAuth);
     const run = async (includeOptional: boolean) => {
@@ -139,6 +148,7 @@ export class CmsSiteSettingsAdminService {
     mode: 'create' | 'update',
     input: SiteSettingsInput,
   ): Promise<string> {
+    this.lastMutationWarning = null;
     const query = mode === 'create' ? CREATE_SITE_SETTINGS_MUTATION : UPDATE_SITE_SETTINGS_MUTATION;
     const run = async (payload: SiteSettingsInput) => {
       const response = (await client.graphql({
@@ -174,12 +184,14 @@ export class CmsSiteSettingsAdminService {
       return await run(input);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      if (
-        input.metaDescription != null &&
-        /unknown field|metaDescription|Validation error/i.test(message)
-      ) {
+      const meta = typeof input.metaDescription === 'string' ? input.metaDescription.trim() : '';
+      if (meta && /unknown field|cannot query field|metaDescription/i.test(message)) {
         const { metaDescription: _omit, ...withoutMeta } = input;
-        return await run(withoutMeta);
+        const id = await run(withoutMeta);
+        this.lastMutationWarning =
+          'Saved, but metaDescription is not on the live CMS API yet and was skipped. ' +
+          'Ask IT to redeploy the TowCms stack, or use SiteCopy key siteMetaDescription.';
+        return id;
       }
       throw error;
     }

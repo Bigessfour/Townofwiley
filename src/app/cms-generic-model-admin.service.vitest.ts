@@ -137,4 +137,42 @@ describe('CmsGenericModelAdminService (Amplify GraphQL)', () => {
       }),
     );
   });
+
+  it('createRecord retries without undeployed schedule fields and warns the clerk', async () => {
+    amplifyGraphqlMock
+      .mockRejectedValueOnce(new Error('Cannot query field "publishStatus" on type "Announcement"'))
+      .mockResolvedValueOnce({
+        data: { createAnnouncement: { id: 'notice-2' } },
+      });
+
+    const id = await service.createRecord('Announcement', {
+      title: 'Draft notice',
+      detail: 'Body',
+      active: true,
+      publishStatus: 'draft',
+      publishAt: '2026-12-09T12:00:00.000Z',
+    });
+
+    expect(id).toBe('notice-2');
+    expect(amplifyGraphqlMock).toHaveBeenCalledTimes(2);
+    expect(amplifyGraphqlMock.mock.calls[1]?.[0]?.variables?.input).not.toHaveProperty(
+      'publishStatus',
+    );
+    expect(service.consumeLastMutationWarning()).toMatch(/publishStatus/);
+    expect(service.consumeLastMutationWarning()).toBeNull();
+  });
+
+  it('listRecords returns empty only when the model list field is missing', async () => {
+    amplifyGraphqlMock.mockRejectedValueOnce(
+      new Error('Cannot query field "listHomepageTasks" on type "Query"'),
+    );
+
+    await expect(service.listRecords('HomepageTask')).resolves.toEqual([]);
+  });
+
+  it('listRecords still throws for non-optional Announcement list failures', async () => {
+    amplifyGraphqlMock.mockRejectedValueOnce(new Error('Request throttled'));
+
+    await expect(service.listRecords('Announcement')).rejects.toThrow(/throttled|Announcement/i);
+  });
 });

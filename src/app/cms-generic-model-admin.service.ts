@@ -42,8 +42,19 @@ const SCHEMA_OPTIONAL_LIST_FIELDS: Partial<Record<string, readonly string[]>> = 
   SiteSettings: ['metaDescription'],
 };
 
+/** True when AppSync rejects a selection/input field that is not on the live schema yet. */
 function isUnknownGraphqlFieldError(message: string): boolean {
-  return /unknown field|cannot query field|field undefined|Validation error/i.test(message);
+  return /unknown field|cannot query field|field undefined/i.test(message);
+}
+
+/** True when the list root (model) itself is missing — not a nested optional field. */
+function isMissingModelListError(model: string, message: string): boolean {
+  const listField = cmsListQueryField(model);
+  const escaped = listField.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return (
+    new RegExp(`cannot query field ['"]?${escaped}['"]?`, 'i').test(message) ||
+    /Unknown type|type .* not found in schema/i.test(message)
+  );
 }
 
 @Injectable({
@@ -52,6 +63,15 @@ function isUnknownGraphqlFieldError(message: string): boolean {
 export class CmsGenericModelAdminService {
   private readonly staffAuth = inject(StaffAuthService);
   private readonly logging = inject(LoggingService);
+
+  /** Clerk-facing note after a save that dropped undeployed optional fields. Cleared on read. */
+  private lastMutationWarning: string | null = null;
+
+  consumeLastMutationWarning(): string | null {
+    const warning = this.lastMutationWarning;
+    this.lastMutationWarning = null;
+    return warning;
+  }
 
   async isAuthenticatedAdmin(): Promise<boolean> {
     await this.staffAuth.refreshSession();
@@ -97,16 +117,19 @@ export class CmsGenericModelAdminService {
     } catch (error: unknown) {
       const message = extractGraphqlFailureMessage(error);
       const optional = SCHEMA_OPTIONAL_LIST_FIELDS[model] ?? [];
-      if (optional.length && /unknown field|cannot query field|field undefined/i.test(message)) {
+      if (optional.length && isUnknownGraphqlFieldError(message)) {
         try {
           const trimmed = fields.filter((field) => !optional.includes(field));
           return await runList(trimmed);
-        } catch {
-          // fall through
+        } catch (retryError: unknown) {
+          this.logAdminFailure('list', model, retryError);
+          throw new Error(toClerkFriendlyGraphqlError(retryError, 'list', model), {
+            cause: retryError,
+          });
         }
       }
       // Newer models (e.g. HomepageTask) may not exist on AppSync until TowCms is redeployed.
-      if (/not present|undefined field|cannot query field|Unknown type/i.test(message)) {
+      if (isMissingModelListError(model, message)) {
         this.logAdminFailure('list', model, error);
         return [];
       }
@@ -121,6 +144,7 @@ export class CmsGenericModelAdminService {
 
   async createRecord(model: string, input: Record<string, unknown>): Promise<string> {
     assertCmsAdminModel(model);
+    this.lastMutationWarning = null;
     let sanitized = this.sanitizeMutationInput(model, input, 'create');
     const createField = cmsCreateMutationField(model);
     const inputType = cmsCreateInputType(model);
@@ -152,6 +176,7 @@ export class CmsGenericModelAdminService {
       const optional = SCHEMA_OPTIONAL_LIST_FIELDS[model] ?? [];
       if (optional.length && isUnknownGraphqlFieldError(message)) {
         try {
+          const omitted = optional.filter((field) => field in sanitized);
           sanitized = this.stripOptionalSchemaFields(sanitized, optional);
           const response = await this.executeStaffGraphql<Record<string, { id?: string }>>(
             'create',
@@ -163,6 +188,7 @@ export class CmsGenericModelAdminService {
           if (!id) {
             throw new Error(`${model} record was not created.`);
           }
+          this.recordOmittedFieldsWarning(model, omitted);
           this.logAdminSuccess('create', model, id);
           return id;
         } catch (retryError: unknown) {
@@ -183,6 +209,7 @@ export class CmsGenericModelAdminService {
 
   async updateRecord(model: string, input: Record<string, unknown>): Promise<string> {
     assertCmsAdminModel(model);
+    this.lastMutationWarning = null;
     let sanitized = this.sanitizeMutationInput(model, input, 'update');
     const id = sanitized['id'];
     if (typeof id !== 'string' || !id.trim()) {
@@ -219,6 +246,7 @@ export class CmsGenericModelAdminService {
       const optional = SCHEMA_OPTIONAL_LIST_FIELDS[model] ?? [];
       if (optional.length && isUnknownGraphqlFieldError(message)) {
         try {
+          const omitted = optional.filter((field) => field in sanitized);
           sanitized = this.stripOptionalSchemaFields(sanitized, optional);
           const response = await this.executeStaffGraphql<Record<string, { id?: string }>>(
             'update',
@@ -230,6 +258,7 @@ export class CmsGenericModelAdminService {
           if (!updatedId) {
             throw new Error(`${model} record was not updated.`);
           }
+          this.recordOmittedFieldsWarning(model, omitted);
           this.logAdminSuccess('update', model, updatedId);
           return updatedId;
         } catch (retryError: unknown) {
@@ -296,6 +325,15 @@ export class CmsGenericModelAdminService {
       this.logAdminFailure('delete', model, error);
       throw new Error(toClerkFriendlyGraphqlError(error, 'delete', model), { cause: error });
     }
+  }
+
+  private recordOmittedFieldsWarning(model: string, omitted: readonly string[]): void {
+    if (!omitted.length) {
+      return;
+    }
+    this.lastMutationWarning =
+      `Saved, but these fields are not on the live CMS API yet and were skipped: ${omitted.join(', ')}. ` +
+      `Ask IT to redeploy the TowCms stack so ${model} supports them.`;
   }
 
   private async executeStaffGraphql<TData>(
