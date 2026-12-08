@@ -37,7 +37,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-xs);
 }
 
 .cms-contact-chooser__card {

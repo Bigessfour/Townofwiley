@@ -32,7 +32,7 @@
 }
 
 .cms-record-editor__preview-lead {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: 0.9rem;
   line-height: 1.45;
   @include cms.muted;
@@ -52,8 +52,7 @@
 }
 
 .cms-record-editor__preview-label {
-  font-weight: 700;
-  font-size: 0.875rem;
+  @include cms.field-label;
 }
 
 .cms-record-editor__preview-value {
@@ -71,8 +70,8 @@
 }
 
 .cms-record-editor__picker-label {
-  margin: 0 0 0.5rem;
-  font-weight: 700;
+  margin: 0 0 var(--space-xs);
+  @include cms.field-label;
 }
 
 .cms-record-editor__ordered {
@@ -80,12 +79,12 @@
 }
 
 .cms-record-editor__ordered-label {
-  margin: 0 0 0.5rem;
-  font-weight: 700;
+  margin: 0 0 var(--space-xs);
+  @include cms.field-label;
 }
 
 .cms-record-editor__ordered-preview {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   padding-left: 1.25rem;
   line-height: 1.5;
 }
@@ -105,7 +104,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-xs);
   width: 100%;
 }
 
@@ -114,16 +113,14 @@
 }
 
 .cms-record-editor__form {
-  display: grid;
-  gap: 1rem;
+  @include cms.form-stack;
 }
 
 .cms-record-editor__section {
   margin: 0;
   padding: 0;
   border: 0;
-  display: grid;
-  gap: 1rem;
+  @include cms.form-stack;
   min-width: 0;
 }
 
@@ -135,26 +132,17 @@
 }
 
 .cms-record-editor__optional {
-  padding: 0.75rem var(--space-sm);
-  border-radius: var(--radius-lg);
-  border: 1px dashed color-mix(in srgb, var(--wiley-forest-900) 22%, transparent);
-  background: color-mix(in srgb, var(--wiley-cream-50) 50%, var(--wiley-surface-card));
-  color: var(--wiley-ink-900);
+  padding: var(--space-sm);
+  @include cms.upload-target;
 }
 
 .cms-record-editor__optional-summary {
-  cursor: pointer;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
-}
-
-.cms-record-editor__optional-summary:focus-visible {
-  @include cms.focus-ring;
+  @include cms.disclosure-summary;
+  margin-bottom: var(--space-sm);
 }
 
 .cms-record-editor__optional[open] {
-  display: grid;
-  gap: 1rem;
+  @include cms.form-stack;
 }
 
 .cms-record-field__preview-hint {
@@ -166,8 +154,7 @@
 }
 
 .cms-record-field {
-  display: grid;
-  gap: 0.45rem;
+  @include cms.field-stack;
 }
 
 .cms-record-field textarea {
@@ -177,7 +164,7 @@
 }
 
 .cms-record-field > span:first-child {
-  font-weight: 700;
+  @include cms.field-label;
 }
 
 .cms-record-field--checkbox {
@@ -191,17 +178,23 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target-min);
-  font-weight: 600;
+  @include cms.field-label;
   margin: 0;
 }
 
-.cms-record-field input.p-inputtext {
+.cms-record-field input.p-inputtext,
+.cms-record-field textarea {
+  width: 100%;
   box-sizing: border-box;
   min-height: var(--touch-target-min);
 }
 
-:host ::ng-deep .cms-record-field :is(.p-inputnumber-input, .p-select) {
+:host
+  ::ng-deep
+  .cms-record-field
+  :is(.p-inputnumber, .p-inputnumber-input, .p-select, .p-textarea) {
   box-sizing: border-box;
+  width: 100%;
   min-height: var(--touch-target-min);
 }
 
@@ -235,20 +228,15 @@
   align-items: center;
   width: 100%;
   max-width: 28rem;
-  padding: 0.75rem var(--space-md);
-  border-radius: var(--radius-lg);
-  border: 2px dashed color-mix(in srgb, var(--wiley-color-link) 35%, transparent);
-  background: var(--wiley-surface-card);
-  color: var(--wiley-color-link);
+  padding: var(--space-sm) var(--space-md);
   font-weight: 700;
   text-align: center;
+  @include cms.upload-target-emphasis;
   @include cms.touch-target;
 }
 
 .cms-record-field__file-picker.cms-record-field__file-picker--hero:hover {
-  border-color: var(--wiley-color-link);
-  background: color-mix(in srgb, var(--wiley-color-link) 8%, var(--wiley-surface-card));
-  @include cms.link-hover;
+  @include cms.upload-target-emphasis-hover;
 }
 
 .cms-record-field__file-picker.cms-record-field__file-picker--hero:focus-within {
@@ -326,18 +314,20 @@
 }
 
 .cms-record-editor__actions {
-  margin-top: 0.25rem;
+  @include cms.action-toolbar;
+  margin-top: var(--space-xs);
 }
 
 .cms-record-editor__message {
-  margin-top: 0.75rem;
+  display: block;
+  margin-top: var(--space-sm);
   width: 100%;
 }
 
 .cms-record-field--date .cms-record-date-input {
   width: 100%;
   max-width: 24rem;
-  padding: 0.75rem;
+  padding: var(--space-sm);
   font: inherit;
   @include cms.field;
   min-height: var(--touch-target-comfortable);

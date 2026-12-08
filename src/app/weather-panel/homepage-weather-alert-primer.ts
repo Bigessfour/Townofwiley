@@ -12,6 +12,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import type { HomepageWeatherAlert } from './weather-panel';
 import { readWeatherRuntimeConfig } from './weather-runtime-config';
+import { WeatherProxyShareService } from './weather-proxy-share';
 
 const WILEY_POINT_URL = 'https://api.weather.gov/points/38.154,-102.72';
 const WILEY_FORECAST_PAGE_URL =
@@ -55,6 +56,7 @@ interface WeatherProxyPrimerResponse {
 })
 export class HomepageWeatherAlertPrimer {
   private readonly http = inject(HttpClient);
+  private readonly weatherProxyShare = inject(WeatherProxyShareService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private isDestroyed = false;
@@ -110,7 +112,9 @@ export class HomepageWeatherAlertPrimer {
   }
 
   private async loadAlertFromProxy(apiEndpoint: string): Promise<void> {
-    const response = await firstValueFrom(this.http.get<WeatherProxyPrimerResponse>(apiEndpoint));
+    const response = await this.weatherProxyShare.load(apiEndpoint, () =>
+      firstValueFrom(this.http.get<WeatherProxyPrimerResponse>(apiEndpoint)),
+    );
     const alerts = response.alerts ?? [];
 
     if (!alerts.length) {

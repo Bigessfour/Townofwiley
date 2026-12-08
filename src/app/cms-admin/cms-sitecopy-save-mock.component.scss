@@ -3,10 +3,7 @@
 .cms-sitecopy-mock {
   margin: 0 0 var(--space-sm);
   padding: var(--space-sm);
-  border-radius: var(--radius-lg);
-  border: 1px dashed color-mix(in srgb, var(--wiley-forest-900) 22%, transparent);
-  background: color-mix(in srgb, var(--wiley-cream-50) 90%, var(--wiley-surface-card));
-  color: var(--wiley-ink-900);
+  @include cms.upload-target;
 }
 
 .cms-sitecopy-mock__title {
@@ -15,7 +12,7 @@
 }
 
 .cms-sitecopy-mock__lead {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: 0.875rem;
   line-height: 1.45;
   @include cms.muted;
@@ -27,7 +24,7 @@
 }
 
 .cms-sitecopy-mock__town-hall {
-  padding: 0.75rem var(--space-sm);
+  padding: var(--space-sm);
   @include cms.card;
   border-radius: var(--radius-lg);
 }

@@ -7,9 +7,9 @@
 .cms-community-calendar-admin__toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm, 0.75rem);
+  gap: var(--space-sm);
   align-items: center;
-  margin-bottom: var(--space-md, 1rem);
+  margin-bottom: var(--space-md);
 }
 
 .cms-community-calendar-admin__actions {
@@ -26,14 +26,12 @@
 .cms-community-calendar-admin__form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm, 0.75rem);
+  gap: var(--space-sm);
 }
 
 .cms-community-calendar-admin__form label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-weight: 600;
+  @include cms.field-stack;
+  @include cms.field-label;
 }
 
 .cms-community-calendar-admin__form textarea {
@@ -50,8 +48,8 @@
 .cms-community-calendar-admin__dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-sm, 0.75rem);
-  margin-top: var(--space-sm, 0.75rem);
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 @media (max-width: 640px) {

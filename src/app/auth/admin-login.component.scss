@@ -1,38 +1,44 @@
 @use '../cms-admin/cms-admin-theme' as cms;
 
+:host {
+  @include cms.primeng-buttons-host;
+}
+
 .admin-login {
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: var(--space-md);
-  background: var(--wiley-cream-50);
+  @include cms.page;
   text-align: left;
+}
+
+:host-context(html.wiley-dark) .admin-login {
+  @include cms.dark-message-tokens;
 }
 
 .admin-login__panel {
   width: min(100%, 36rem);
-  padding: var(--space-md);
-  border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
-  background: var(--wiley-surface-card);
-  box-shadow: var(--shadow-subtle);
+  padding: var(--card-padding);
+  @include cms.card;
+  @include cms.shadow-subtle;
 }
 
 .admin-login__new-user {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: var(--font-size-small);
-  color: var(--wiley-ink-700);
+  @include cms.muted;
 }
 
 .admin-login__new-user-link {
   font-weight: 600;
-  color: var(--wiley-color-link);
+  @include cms.link;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
 .admin-login__new-user-link:hover {
-  color: var(--wiley-color-link-hover);
+  @include cms.link-hover;
 }
 
 .admin-login__new-user-link:focus-visible {
@@ -44,20 +50,21 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-caps);
-  color: var(--wiley-gold-600);
+  @include cms.kicker;
   margin: 0 0 var(--space-xs);
 }
 
 .admin-login__title {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-family: var(--font-display);
   font-weight: 700;
   line-height: var(--line-height-heading);
-  color: var(--wiley-ink-900);
+  @include cms.ink;
 }
 
 .admin-login__body {
   margin: 0 0 var(--space-sm);
+  @include cms.muted;
 }
 
 .admin-login__manual-sign-in {
@@ -68,8 +75,10 @@
   margin: 0 0 var(--space-md);
   padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
   border-radius: var(--radius-lg);
-  background: var(--wiley-cream-50);
-  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
+  @include cms.muted-fill;
+  @include cms.hairline;
+  border-style: solid;
+  border-width: 1px;
 }
 
 .admin-login__instructions-title {
@@ -77,6 +86,7 @@
   font-size: 1rem;
   font-family: inherit;
   font-weight: 700;
+  @include cms.ink;
 }
 
 .admin-login__steps {
@@ -87,9 +97,9 @@
 }
 
 .admin-login__help {
-  margin: 0.75rem 0 0;
+  margin: var(--space-sm) 0 0;
   font-size: 0.9375rem;
-  color: var(--wiley-ink-700);
+  @include cms.muted;
 }
 
 .admin-login__banner {
@@ -100,7 +110,7 @@
 .admin-login__status {
   margin: 0 0 var(--space-sm);
   font-weight: 600;
-  color: var(--wiley-ink-900);
+  @include cms.ink;
 }
 
 .admin-login__subheading {
@@ -108,6 +118,7 @@
   font-size: var(--font-size-h4);
   font-family: inherit;
   font-weight: 700;
+  @include cms.ink;
 }
 
 .admin-login__secondary-action {
@@ -118,7 +129,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--wiley-color-link);
+  @include cms.link;
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -126,7 +137,7 @@
 }
 
 .admin-login__text-button:hover {
-  color: var(--wiley-color-link-hover);
+  @include cms.link-hover;
 }
 
 .admin-login__text-button:focus-visible {
@@ -136,23 +147,36 @@
 .admin-login__footer {
   margin-top: var(--space-md);
   font-size: 0.9375rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    @include cms.link;
+    @include cms.touch-target;
+  }
+
+  a:hover {
+    @include cms.link-hover;
+  }
+
+  a:focus-visible {
+    @include cms.focus-ring;
+  }
 }
 
 .admin-login__form {
-  display: grid;
-  gap: var(--space-sm);
+  @include cms.form-stack;
 }
 
 .admin-login__field {
-  display: grid;
-  gap: var(--space-xs);
-  font-weight: 600;
+  @include cms.field-stack;
+  @include cms.field-label;
 }
 
 .admin-login__input {
   width: 100%;
-  min-height: var(--touch-target-min);
-  border-radius: var(--radius-md);
+  @include cms.field;
 }
 
 .admin-login__input:focus-visible {
@@ -161,21 +185,36 @@
 
 .admin-login__hint {
   margin: 0 0 var(--space-xs);
-  color: var(--wiley-ink-700);
+  @include cms.muted;
 }
 
-.admin-login__submit {
+::ng-deep .admin-login__submit.p-button {
   width: 100%;
-  min-height: var(--touch-target-min);
-  border: none;
-  cursor: pointer;
+  justify-content: center;
 }
 
-.admin-login__submit:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
+.admin-login__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-xs) 0;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+  @include cms.muted;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    @include cms.hairline;
+    border-top: 1px solid;
+  }
 }
 
-.admin-login__submit:focus-visible {
-  @include cms.focus-ring;
+::ng-deep .admin-login__hosted.p-button {
+  width: 100%;
+  justify-content: center;
 }

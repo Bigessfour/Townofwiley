@@ -7,7 +7,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import {
   isActive,
   provideRouter,
@@ -41,7 +41,7 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([nwsApiHttpInterceptor, nwsApiRetryInterceptor]),
     ),
-    provideAnimations(),
+    provideAnimationsAsync(),
     provideRouter(
       routes,
       withInMemoryScrolling({

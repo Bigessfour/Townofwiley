@@ -40,20 +40,20 @@
 }
 
 .cms-meeting-upload__field {
-  display: grid;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  @include cms.field-stack;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
 }
 
 .cms-meeting-upload__label {
-  font-weight: 600;
+  @include cms.field-label;
 }
 
 .cms-meeting-upload__select {
   width: 100%;
   max-width: 36rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--border-radius, 0.5rem);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
   @include cms.field;
 }
 
@@ -67,8 +67,8 @@
   align-items: center;
   justify-content: center;
   width: fit-content;
-  padding: 0.65rem 1rem;
-  border-radius: var(--border-radius, 0.5rem);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--p-button-primary-border-color);
   background: var(--p-button-primary-background);
   color: var(--p-button-primary-color);
@@ -102,7 +102,7 @@
 }
 
 .cms-meeting-upload__preview-lead {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: 0.9rem;
   line-height: 1.45;
 }
@@ -123,10 +123,8 @@
 }
 
 .cms-meeting-upload__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  @include cms.action-toolbar;
+  margin-bottom: var(--space-sm);
 }
 
 .cms-meeting-upload :global(.cms-meeting-upload__banner) {

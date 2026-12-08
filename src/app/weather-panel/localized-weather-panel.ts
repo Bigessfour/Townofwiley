@@ -36,6 +36,7 @@ import { firstValueFrom } from 'rxjs';
 import { WEATHER_ALERT_SIGNUP_FRAGMENT } from '../app-copy/weather-alert-signup-fragment';
 import { SiteLanguage, SiteLanguageService } from '../site-language';
 import { readWeatherRuntimeConfig } from './weather-runtime-config';
+import { WeatherProxyShareService } from './weather-proxy-share';
 
 /** NWS RIDGE standard animated loop and single-frame fallback (same site, KPUX Pueblo). */
 const NWS_KPUX_RADAR_LOOP_GIF = 'https://radar.weather.gov/ridge/standard/KPUX_loop.gif';
@@ -482,6 +483,7 @@ const WEATHER_COPY: Record<SiteLanguage, WeatherCopy> = {
 })
 export class LocalizedWeatherPanel {
   private readonly http = inject(HttpClient);
+  private readonly weatherProxyShare = inject(WeatherProxyShareService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly siteLanguageService = inject(SiteLanguageService);
   private readonly weatherConfig = readWeatherRuntimeConfig();
@@ -890,8 +892,9 @@ export class LocalizedWeatherPanel {
   }
 
   private async loadWeatherFromProxy(): Promise<void> {
-    const response = await firstValueFrom(
-      this.http.get<WeatherProxyResponse>(this.weatherConfig.apiEndpoint),
+    const endpoint = this.weatherConfig.apiEndpoint;
+    const response = await this.weatherProxyShare.load(endpoint, () =>
+      firstValueFrom(this.http.get<WeatherProxyResponse>(endpoint)),
     );
 
     if (!response.periods?.length) {

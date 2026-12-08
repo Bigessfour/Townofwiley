@@ -34,7 +34,7 @@
 
 .cms-coverage__table th,
 .cms-coverage__table td {
-  padding: 0.65rem 0.75rem;
+  padding: var(--space-xs) var(--space-sm);
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
