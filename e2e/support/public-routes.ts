@@ -60,6 +60,19 @@ export const publicRouteContracts: PublicRouteContract[] = [
     primaryAction: (page) => page.getByTestId('meeting-documents-archive'),
   },
   {
+    path: '/calendar',
+    label: 'calendar redirect',
+    heading: /Council meetings & schedules/i,
+    standardShell: true,
+    primaryAction: (page) => page.locator('#calendar'),
+  },
+  {
+    path: '/report',
+    label: 'report redirect',
+    heading: /Town services in one place/i,
+    primaryAction: (page) => page.locator('#issue-report'),
+  },
+  {
     path: '/businesses',
     label: 'businesses page',
     heading: 'Wiley Community Business Directory',

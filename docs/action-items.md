@@ -42,9 +42,11 @@
 
 ---
 
-## Ordinance assistant (layout only)
+## Ordinance assistant
 
-- [ ] `OrdinancesPage` — `/ordinances` scope filter unit test passes. Town account knowledge base `OFI1SQX6LC` ingested 712 of 715 section files with fixed 200-token chunks. The live ask API cites a dog-license section and refuses a homework question. The public site still uses the empty runtime config until PR 182 merges.
+- [x] **Production runtime (2026-12-08):** `https://townofwiley.gov/runtime-config.js` sets `ordinances.apiEndpoint` (API Gateway `/production/ask` on `cb74p874ce…`) and an API key. Live ask returns real section citations (e.g. dog rules → `7-6-140` / `ordinance-2024-2`) and refuses off-topic questions. Knowledge base `OFI1SQX6LC` previously ingested 712 of 715 section files.
+- [x] `OrdinancesPage` scope filter + reply planning unit tests (`ordinance-question-scope`, `ordinance-ask`).
+- [x] Empty local/`ORDINANCE_API_ENDPOINT` config shows a clear **coming soon / contact the clerk** banner and chat reply (not the outage wording). Outage wording stays for configured-but-unreachable calls.
 
 ### Later: category and PDF browser (sketch only)
 

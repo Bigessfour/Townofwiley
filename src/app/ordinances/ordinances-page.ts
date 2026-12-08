@@ -34,7 +34,10 @@ interface OrdinanceChatCopy {
   welcome: string;
   outOfScope: string;
   lookingUp: string;
+  /** Endpoint configured but request failed or returned empty. */
   unavailable: string;
+  /** Runtime endpoint intentionally empty (local / not enabled). */
+  comingSoon: string;
   you: string;
   assistant: string;
   conversationLabel: string;
@@ -67,6 +70,8 @@ const CHAT_COPY: Record<SiteLanguage, OrdinanceChatCopy> = {
     lookingUp: 'Looking up the municipal code.',
     unavailable:
       'The ordinance assistant could not be reached. I will not guess at the section. The Town Clerk can provide the official text.',
+    comingSoon:
+      'The municipal code assistant is coming soon on this environment. For the official text, contact the Town Clerk.',
     you: 'You',
     assistant: 'Code assistant',
     conversationLabel: 'Conversation',
@@ -97,6 +102,8 @@ const CHAT_COPY: Record<SiteLanguage, OrdinanceChatCopy> = {
     lookingUp: 'Buscando en el código municipal.',
     unavailable:
       'No se pudo contactar al asistente de ordenanzas. No voy a adivinar la sección. La Secretaría del Pueblo puede dar el texto oficial.',
+    comingSoon:
+      'El asistente del código municipal estará disponible pronto en este entorno. Para el texto oficial, contacte a la Secretaría del Pueblo.',
     you: 'Usted',
     assistant: 'Asistente del código',
     conversationLabel: 'Conversación',
@@ -139,6 +146,11 @@ export class OrdinancesPage {
     () => this.draft().trim().length > QUESTION_MAX_LENGTH,
   );
 
+  /** False when `ordinances.apiEndpoint` is unset (intentional offline / not enabled). */
+  protected readonly assistantConfigured = computed(
+    () => Boolean(readOrdinanceRuntimeConfig().apiEndpoint.trim()),
+  );
+
   protected onQuestionInput(event: Event): void {
     const target = event.target;
     if (!(target instanceof HTMLTextAreaElement)) {
@@ -169,7 +181,7 @@ export class OrdinancesPage {
         { role: 'user', content: text },
         {
           role: 'assistant',
-          content: plan === 'pending' ? copy.unavailable : copy.outOfScope,
+          content: plan === 'pending' ? copy.comingSoon : copy.outOfScope,
         },
       ]);
       this.draft.set('');

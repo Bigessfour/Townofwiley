@@ -223,7 +223,7 @@ Verify live CMS after deploy: `npm run verify:runtime-config-cms`. API key rotat
 
 ### Municipal code assistant
 
-`/ordinances` posts in-scope questions to `ordinances.apiEndpoint` when `ORDINANCE_API_ENDPOINT` is set, and declines questions outside the municipal code. An empty endpoint keeps the page on its local unavailable reply. Both `ORDINANCE_API_ENDPOINT` and `ORDINANCE_API_KEY` are optional in [`infrastructure/amplify-branch-env.manifest.json`](infrastructure/amplify-branch-env.manifest.json). Do not add them to `requiredForProduction`.
+`/ordinances` posts in-scope questions to `ordinances.apiEndpoint` when `ORDINANCE_API_ENDPOINT` is set, and declines questions outside the municipal code. Production runtime-config includes the ask endpoint and key; an empty endpoint shows a coming-soon / contact-the-clerk message instead of looking like a broken chat. Both `ORDINANCE_API_ENDPOINT` and `ORDINANCE_API_KEY` are optional in [`infrastructure/amplify-branch-env.manifest.json`](infrastructure/amplify-branch-env.manifest.json). Do not add them to `requiredForProduction`.
 
 ## Easy-Peasy Chatbot
 

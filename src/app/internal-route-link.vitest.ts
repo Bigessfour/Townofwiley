@@ -43,6 +43,21 @@ describe('getAppRouteLink', () => {
     });
   });
 
+  it('treats legacy /calendar and /report redirect paths as internal', () => {
+    expect(getAppRouteLink('/calendar')).toEqual({
+      href: '/calendar',
+      isInternal: true,
+      path: '/calendar',
+      fragment: undefined,
+    });
+    expect(getAppRouteLink('/report')).toEqual({
+      href: '/report',
+      isInternal: true,
+      path: '/report',
+      fragment: undefined,
+    });
+  });
+
   it('treats query-only differences on internal paths as internal', () => {
     expect(getAppRouteLink('/services?ref=cms#payment-help')).toEqual({
       href: '/services?ref=cms#payment-help',

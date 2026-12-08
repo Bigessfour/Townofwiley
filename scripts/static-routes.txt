@@ -12,5 +12,7 @@
 /privacy
 /terms
 /documents
+/calendar
+/report
 /admin
 /clerk-setup

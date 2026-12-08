@@ -10,6 +10,7 @@ export const smokeCriticalGlobs = [
   'smoke/payments.spec.ts',
   'smoke/global-error-handler.spec.ts',
   'smoke/documents-cms.spec.ts',
+  'smoke/legacy-path-redirects.spec.ts',
   'smoke/admin.cms.spec.ts',
   'smoke/forms-and-empty-states.spec.ts',
   'smoke/community-calendar.spec.ts',
