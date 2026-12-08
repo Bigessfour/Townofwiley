@@ -1,15 +1,18 @@
 @use './cms-admin-theme' as cms;
 
 .cms-recent-changes {
-  margin-block: var(--space-6);
-  padding: var(--space-5);
-  border-radius: var(--radius-md, 0.5rem);
+  margin-block: var(--space-lg);
+  padding: var(--card-padding);
   @include cms.card;
 }
 
 .cms-recent-changes__title {
-  margin: 0 0 var(--space-2);
-  font-size: 1.25rem;
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-display);
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+  color: var(--wiley-ink-900);
 }
 
 .cms-recent-changes__header {
@@ -57,7 +60,7 @@
 
 .cms-recent-changes__item {
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 .cms-recent-changes__meta {

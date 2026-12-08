@@ -46,15 +46,20 @@
   width: 100%;
   min-height: var(--touch-target-min);
   text-align: left;
-  padding: 0.95rem 1.05rem;
-  border-radius: var(--radius-lg, 0.75rem);
+  padding: var(--space-sm) var(--card-padding);
   cursor: pointer;
   font: inherit;
   @include cms.card;
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
 }
 
 .cms-contact-chooser__card:hover {
-  border-color: var(--wiley-color-link);
+  border-color: color-mix(in srgb, var(--wiley-forest-600) 35%, var(--wiley-cream-100));
+  box-shadow: var(--shadow-medium);
+  transform: var(--lift-hover);
 }
 
 .cms-contact-chooser__card:focus-visible {

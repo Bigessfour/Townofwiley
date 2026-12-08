@@ -43,7 +43,12 @@ test.describe('cms admin', () => {
       homePage.page.getByRole('heading', { name: /What do you want to update\?/i }),
     ).toBeVisible();
     await expect(homePage.page.getByTestId('cms-task-hub')).toBeVisible();
+    // Main clerk task cards stay visible after public-theme shell styling.
+    await expect(homePage.page.getByTestId('cms-task-post-notice')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-task-add-meeting')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-task-homepage')).toBeVisible();
     await expect(homePage.page.getByTestId('cms-task-update-contact-page')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-task-edit-site-copy')).toBeVisible();
     await expect(homePage.page.getByTestId('cms-task-update-contacts')).toHaveCount(0);
     await expect(homePage.page.getByTestId('cms-task-update-leadership')).toHaveCount(0);
     await expect(homePage.page.getByTestId('cms-task-edit-post-notice')).toBeVisible();

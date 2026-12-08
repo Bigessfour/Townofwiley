@@ -18,10 +18,10 @@
 }
 
 .cms-record-editor__preview {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1.1rem;
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--card-padding);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
   background: color-mix(in srgb, var(--wiley-cream-50) 80%, var(--wiley-surface-card));
   color: var(--wiley-ink-900);
 }
@@ -135,9 +135,9 @@
 }
 
 .cms-record-editor__optional {
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  border: 1px dashed color-mix(in srgb, var(--wiley-ink-900) 22%, transparent);
+  padding: 0.75rem var(--space-sm);
+  border-radius: var(--radius-lg);
+  border: 1px dashed color-mix(in srgb, var(--wiley-forest-900) 22%, transparent);
   background: color-mix(in srgb, var(--wiley-cream-50) 50%, var(--wiley-surface-card));
   color: var(--wiley-ink-900);
 }
@@ -210,10 +210,10 @@
 }
 
 .cms-record-field--hero-photo {
-  padding: 1rem 1.1rem;
-  border: 2px solid color-mix(in srgb, var(--wiley-color-primary) 18%, transparent);
-  border-radius: var(--radius-lg, 0.75rem);
-  background: color-mix(in srgb, var(--wiley-color-primary) 6%, var(--wiley-surface-card));
+  padding: var(--space-sm) var(--card-padding);
+  border: 2px solid color-mix(in srgb, var(--wiley-color-link) 18%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--wiley-color-link) 6%, var(--wiley-surface-card));
   color: var(--wiley-ink-900);
 }
 
@@ -235,9 +235,9 @@
   align-items: center;
   width: 100%;
   max-width: 28rem;
-  padding: 0.85rem 1.25rem;
-  border-radius: var(--radius-lg, 0.75rem);
-  border: 2px dashed color-mix(in srgb, var(--wiley-color-primary) 35%, transparent);
+  padding: 0.75rem var(--space-md);
+  border-radius: var(--radius-lg);
+  border: 2px dashed color-mix(in srgb, var(--wiley-color-link) 35%, transparent);
   background: var(--wiley-surface-card);
   color: var(--wiley-color-link);
   font-weight: 700;
@@ -246,8 +246,8 @@
 }
 
 .cms-record-field__file-picker.cms-record-field__file-picker--hero:hover {
-  border-color: var(--wiley-color-primary);
-  background: color-mix(in srgb, var(--wiley-color-primary) 8%, var(--wiley-surface-card));
+  border-color: var(--wiley-color-link);
+  background: color-mix(in srgb, var(--wiley-color-link) 8%, var(--wiley-surface-card));
   @include cms.link-hover;
 }
 
@@ -278,8 +278,8 @@
   width: 100%;
   max-height: 14rem;
   object-fit: cover;
-  border-radius: var(--radius-md, 0.5rem);
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 .cms-record-field__hero-preview figcaption {
@@ -337,11 +337,10 @@
 .cms-record-field--date .cms-record-date-input {
   width: 100%;
   max-width: 24rem;
-  border-radius: 0.75rem;
-  padding: 0.75rem 0.95rem;
+  padding: 0.75rem;
   font: inherit;
   @include cms.field;
-  min-height: 3rem;
+  min-height: var(--touch-target-comfortable);
 }
 
 .cms-record-field--date .cms-record-date-input:focus-visible {

@@ -1,11 +1,11 @@
 @use './cms-admin-theme' as cms;
 
 .cms-task-guide {
-  margin: 1.25rem 0;
-  padding: 1.25rem;
-  border-radius: var(--radius-lg, 0.75rem);
+  margin: var(--space-md) 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-xl);
   background: var(--wiley-cream-50);
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
   color: var(--wiley-ink-900);
 }
 
@@ -27,11 +27,11 @@
 }
 
 .cms-task-guide__form-panel {
-  margin: 1rem 0;
-  padding: 1.25rem;
-  border-radius: var(--radius-lg, 0.75rem);
+  margin: var(--space-sm) 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-xl);
   background: var(--wiley-surface-card);
-  border: 2px solid color-mix(in srgb, var(--wiley-color-primary) 22%, transparent);
+  border: 2px solid color-mix(in srgb, var(--wiley-color-link) 22%, transparent);
   color: var(--wiley-ink-900);
   @include cms.shadow-medium;
 }
@@ -92,8 +92,7 @@
 .cms-inline-form textarea {
   width: 100%;
   max-width: 40rem;
-  border-radius: 0.75rem;
-  padding: 0.85rem 0.95rem;
+  padding: var(--space-xs) 0.75rem;
   font: inherit;
   @include cms.field;
 }
@@ -140,9 +139,9 @@
 }
 
 .cms-task-guide__help {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 .cms-task-guide__help summary {

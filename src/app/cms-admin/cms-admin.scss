@@ -186,7 +186,6 @@
   justify-self: stretch;
   margin: 2rem auto;
   padding: 1rem;
-  border-radius: var(--radius-lg, 0.75rem);
   @include cms.card;
 }
 
@@ -212,10 +211,10 @@
 }
 
 .cms-kicker {
-  margin: 0 0 0.35rem;
-  font-size: 0.78rem;
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-kicker);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   @include cms.kicker;
 }
@@ -228,8 +227,11 @@
 
 .cms-title {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+  color: var(--wiley-ink-900);
 }
 
 .cms-copy {
@@ -249,12 +251,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  padding: 0.8rem 1.2rem;
+  padding: 0.75rem var(--space-sm);
   font: inherit;
   white-space: nowrap;
   text-decoration: none;
   @include cms.card;
+  border-radius: var(--radius-full);
   @include cms.touch-target;
 }
 
@@ -268,8 +270,7 @@
 
 .cms-banner,
 .cms-toolbar {
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
@@ -280,9 +281,8 @@
 }
 
 .cms-docs-callout {
-  margin-bottom: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 1.25rem;
+  margin-bottom: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
   @include cms.shadow-subtle;
 }
@@ -341,11 +341,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1rem;
-  border-radius: 999px;
+  padding: 0.75rem var(--space-sm);
   text-decoration: none;
   font-weight: 700;
   @include cms.card;
+  border-radius: var(--radius-full);
   @include cms.touch-target;
 }
 
@@ -362,8 +362,7 @@
 
 .cms-summary-card,
 .editor-section {
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
@@ -391,9 +390,8 @@
 .cms-connection,
 .cms-updates {
   display: grid;
-  gap: 1rem;
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
@@ -443,9 +441,9 @@
 
 .cms-proof-grid li,
 .cms-model-card {
-  border-radius: 0.85rem;
-  padding: 0.8rem;
+  padding: var(--space-sm);
   @include cms.card;
+  border-radius: var(--radius-lg);
 }
 
 .cms-tabs {
@@ -454,8 +452,7 @@
 }
 
 .cms-tabpanels {
-  border-radius: 1.25rem;
-  padding: 1rem;
+  padding: var(--space-sm);
   @include cms.card;
 }
 
@@ -490,10 +487,10 @@
   grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1.5fr) auto;
   gap: 0.75rem;
   align-items: start;
-  border-radius: 0.85rem;
   padding: 0.75rem;
   @include cms.muted-fill;
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 .cms-setup-detail-block dt {
@@ -544,7 +541,6 @@
 }
 
 .setup-primeng-card.p-card {
-  border-radius: 1.25rem;
   @include cms.card;
 
   ul,
@@ -557,7 +553,7 @@
 
 .setup-card-body {
   display: grid;
-  gap: 0.9rem;
+  gap: var(--space-sm);
 }
 
 .setup-card-title {
@@ -574,7 +570,6 @@
 
 .setup-contact-updates-loading {
   padding: 1rem;
-  border-radius: 1.25rem;
   @include cms.card;
 }
 
@@ -595,16 +590,15 @@
 }
 
 .cms-help-card {
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
 .cms-help-kicker {
-  margin: 0 0 0.35rem;
-  font-size: 0.78rem;
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-kicker);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   @include cms.kicker;
 }
@@ -709,8 +703,7 @@
 .notice-editor-card {
   display: grid;
   gap: 1rem;
-  padding: 1.1rem;
-  border-radius: 1.25rem;
+  padding: var(--card-padding);
   @include cms.card;
   @include cms.shadow-medium;
 }
@@ -727,8 +720,7 @@
 .field-group input,
 .field-group textarea {
   width: 100%;
-  border-radius: 0.9rem;
-  padding: 0.85rem 0.95rem;
+  padding: var(--space-xs) 0.75rem;
   font: inherit;
   @include cms.field;
 }
