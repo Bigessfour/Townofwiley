@@ -36,20 +36,21 @@ export class WeatherProxyShareService {
       return this.inflight.promise as Promise<T>;
     }
 
-    let promise!: Promise<T>;
-    promise = (async () => {
+    const request = { endpoint: trimmed, promise: null as Promise<T> | null };
+    const promise = (async () => {
       try {
         const payload = await loader();
         this.cache = { endpoint: trimmed, payload, savedAtMs: Date.now() };
         return payload;
       } finally {
-        if (this.inflight?.promise === promise) {
+        if (this.inflight === request) {
           this.inflight = null;
         }
       }
     })();
 
-    this.inflight = { endpoint: trimmed, promise };
+    request.promise = promise;
+    this.inflight = request as { endpoint: string; promise: Promise<unknown> };
     return promise;
   }
 }
