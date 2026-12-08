@@ -20,6 +20,8 @@
     <!-- Google tag: load via same-origin script so ngsw-worker does not prefetch gtag (connect-src) -->
     <script src="/google-analytics-init.js" defer></script>
     <script src="/runtime-config.js?ngsw-bypass"></script>
+    <!-- Loads Easy-Peasy only when runtime chatbot.mode is embed + chatUrl is set. -->
+    <script src="/easy-peasy-loader.js" defer></script>
   </head>
   <body>
     <app-root></app-root>

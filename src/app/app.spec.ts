@@ -183,9 +183,7 @@ describe('App', () => {
     }
 
     const mobileMenuButton = compiled.querySelector('.mobile-menu-button');
-    expect(mobileMenuButton?.getAttribute('aria-label')).toBe(
-      APP_COPY.en.homepageSectionsAriaLabel,
-    );
+    expect(mobileMenuButton?.getAttribute('aria-label')).toBe(APP_COPY.en.mobileMenuLabel);
     expect(mobileMenuButton?.textContent).toContain(APP_COPY.en.mobileMenuLabel);
 
     const townLogo = compiled.querySelector('a.town-logo');
@@ -220,6 +218,10 @@ describe('App', () => {
     expect(compiled.querySelector('.footer-links a[href="/accessibility"]')?.textContent).toContain(
       'Accessibility statement',
     );
+    const main = compiled.querySelector('main#main-content');
+    const footer = compiled.querySelector('footer[role="contentinfo"]');
+    expect(footer).not.toBeNull();
+    expect(main?.contains(footer)).toBe(false);
     expect(compiled.querySelector('.site-footer__attestation-name')?.textContent).toContain(
       'Built by Mayor Steve McKitrick',
     );

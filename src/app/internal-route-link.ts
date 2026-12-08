@@ -15,6 +15,7 @@ const APP_ROUTE_PATHS = new Set([
   '/calendar',
   '/notices',
   '/meetings',
+  '/community-calendar',
   '/weather',
   '/services',
   '/report',

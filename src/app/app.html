@@ -143,7 +143,7 @@
               type="button"
               class="mobile-menu-button inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-wiley-lg px-3 text-sm font-semibold shadow-wiley-card"
               pRipple
-              [attr.aria-label]="appCopy().homepageSectionsAriaLabel"
+              [attr.aria-label]="appCopy().mobileMenuLabel"
               [attr.aria-expanded]="sidebarVisible()"
               [attr.aria-controls]="sidebarVisible() ? 'mobile-menu-drawer' : null"
               (click)="openMobileMenu()"
@@ -392,7 +392,7 @@
       [modal]="true"
       [dismissible]="true"
       [showCloseIcon]="true"
-      [header]="appCopy().homepageSectionsAriaLabel"
+      [header]="appCopy().mobileMenuLabel"
       [ariaCloseLabel]="appCopy().mobileMenuDrawerCloseLabel"
       (onHide)="closeMobileMenu()"
     >
@@ -443,7 +443,7 @@
             <span>{{ appCopy().headerPayBillLabel }}</span>
           </a>
           <a
-            class="mobile-drawer-ordinance inline-flex min-h-11 items-center gap-2 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link mobile-drawer-ordinance inline-flex min-h-11 items-center gap-2 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/ordinances"
             data-testid="mobile-drawer-ordinances"
             (click)="closeMobileMenu()"
@@ -452,56 +452,56 @@
             <span>{{ appCopy().featureTitles.ordinances }}</span>
           </a>
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/"
             (click)="closeMobileMenu()"
             >{{ appCopy().homeLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/"
             fragment="top-tasks"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuQuickTasksLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/meetings"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuGovernmentLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/services"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuServicesPermitsLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/news"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuNewsNoticesLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/weather"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuWeatherLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/businesses"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuBusinessCommunityLabel }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/history"
             (click)="closeMobileMenu()"
             >{{ appCopy().featureTitles.history }}</a
           >
           <a
-            class="min-h-11 rounded-wiley-lg px-3 py-2 font-semibold text-wiley-navy-900 no-underline hover:bg-wiley-sage-50"
+            class="mobile-drawer-link min-h-11 rounded-wiley-lg px-3 py-2 font-semibold no-underline"
             routerLink="/contact"
             (click)="closeMobileMenu()"
             >{{ appCopy().menuContactHallLabel }}</a
@@ -609,10 +609,13 @@
     } @else {
       <app-homepage-landing />
     }
+  </main>
 
-    <footer
-      class="site-footer mt-4 w-full rounded-wiley-xl px-6 py-8 md:px-8"
-    >
+  <footer
+    class="mx-auto mt-4 w-full max-w-[1240px] px-4 md:px-4"
+    role="contentinfo"
+  >
+    <div class="site-footer w-full rounded-wiley-xl px-6 py-8 md:px-8">
       <div class="site-footer__layout">
         <div class="site-footer__main">
           <p class="site-footer__kicker">
@@ -648,7 +651,10 @@
           </p>
         </div>
 
-        <nav class="footer-links-nav site-footer__nav" [attr.aria-label]="appCopy().footerLinksAriaLabel">
+        <nav
+          class="footer-links-nav site-footer__nav"
+          [attr.aria-label]="appCopy().footerLinksAriaLabel"
+        >
           <ul class="footer-links">
             @for (link of appCopy().footerLinks; track link.label) {
               @if (resolveAppLink(link.href); as footerLink) {
@@ -687,8 +693,8 @@
           </div>
         </section>
       </div>
-    </footer>
-  </main>
+    </div>
+  </footer>
 }
 
 <ng-template #siteSearchHits>

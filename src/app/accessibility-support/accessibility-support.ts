@@ -180,8 +180,10 @@ export class AccessibilitySupport {
   }
 
   protected openAccessibilityMailto(event: Event): void {
-    if (!this.accessibilityMailtoHref()) {
-      event.preventDefault();
+    event.preventDefault();
+    const href = this.accessibilityMailtoHref();
+
+    if (!href) {
       this.reportForm.markAllAsTouched();
       this.statusTone.set('error');
       this.status.set(this.copy().validationMessage);
@@ -190,6 +192,10 @@ export class AccessibilitySupport {
 
     this.statusTone.set('info');
     this.status.set(this.copy().mailClientMessage);
+
+    if (typeof window !== 'undefined') {
+      window.location.assign(href);
+    }
   }
 
   private findContact(id: string): CmsContact | null {

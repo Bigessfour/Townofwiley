@@ -1300,7 +1300,7 @@ h6 {
 }
 
 .calendar-tool :where(.p-datepicker, .p-datepicker-input, .p-inputtext) {
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 .calendar-tool :where(.p-datepicker-input, .p-inputtext) {
@@ -1308,33 +1308,33 @@ h6 {
   min-height: 3.25rem;
   min-width: 0;
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid rgba(13, 44, 84, 0.14);
+  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
   border-radius: var(--radius-md) 0 0 var(--radius-md);
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--wiley-surface-card);
   color: var(--ink-900);
   box-shadow: none;
 }
 
 .calendar-tool :where(.p-datepicker-dropdown) {
   min-width: 3.25rem;
-  border: 1px solid rgba(13, 44, 84, 0.14);
+  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
   border-left: 0;
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--wiley-surface-card);
   color: var(--ink-900);
   box-shadow: none;
 }
 
 .calendar-tool :where(.p-datepicker-dropdown:hover, .p-datepicker-dropdown:focus-visible) {
-  background: rgba(243, 247, 251, 0.98);
+  background: var(--wiley-surface-card-muted);
   color: var(--ink-900);
 }
 
 .calendar-tool :where(.p-datepicker-panel) {
-  color-scheme: light;
-  border: 1px solid rgba(13, 44, 84, 0.12);
+  color-scheme: light dark;
+  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 12%, transparent);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--wiley-surface-card);
   color: var(--ink-900);
   box-shadow: var(--shadow-medium);
 }
@@ -2775,6 +2775,17 @@ button:not(:disabled):active,
   width: 100%;
 }
 
+.mobile-menu-nav .mobile-drawer-link {
+  color: var(--wiley-ink-900);
+  background: transparent;
+}
+
+.mobile-menu-nav .mobile-drawer-link:hover,
+.mobile-menu-nav .mobile-drawer-link:focus-visible {
+  background: color-mix(in srgb, var(--wiley-ink-900) 10%, var(--wiley-surface-card));
+  color: var(--wiley-ink-900);
+}
+
 .mobile-menu-nav a,
 .mobile-menu-group > span {
   display: flex;
@@ -2931,30 +2942,28 @@ button:not(:disabled):active,
   text-wrap: pretty;
 }
 
-/* Tighten Meetings/Calendar page layout */
-.feature-detail-stack,
-.calendar-panel {
-  gap: 1rem !important; /* was 1.5rem+ */
-}
+/* Tighten Meetings/Calendar page layout on desktop only — do not override mobile 1-col rules. */
+@media (min-width: 961px) {
+  .feature-detail-stack,
+  .calendar-panel {
+    gap: 1rem;
+  }
 
-.calendar-panel .calendar-header {
-  gap: 1rem !important;
-  grid-template-columns: 2fr 1fr;
-}
+  .calendar-panel .calendar-header {
+    gap: 1rem;
+    grid-template-columns: 2fr 1fr;
+  }
 
-.calendar-overview {
-  padding: 1.2rem 1.3rem !important;
-  margin-top: 0 !important;
-}
+  .calendar-overview {
+    padding: 1.2rem 1.3rem;
+    margin-top: 0;
+  }
 
-/* Do not force --panel-padding with !important here — it blocks mobile compact padding
-   on shared .panel surfaces (e.g. homepage .landing-shortcuts.panel). */
+  .calendar-tools {
+    margin: 0.8rem 0 1rem;
+  }
 
-.calendar-tools {
-  margin: 0.8rem 0 1rem !important;
-}
-
-/* Remove extra top margin on calendar section */
-#calendar {
-  margin-top: 0.5rem !important;
+  #calendar {
+    margin-top: 0.5rem;
+  }
 }

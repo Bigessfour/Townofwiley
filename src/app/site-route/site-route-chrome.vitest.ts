@@ -16,6 +16,13 @@ describe('resolveSiteRouteChrome', () => {
     expect(chrome.isFeaturePageMode).toBe(true);
   });
 
+  it('treats legacy /community-calendar as meetings chrome (no 404 flash)', () => {
+    const chrome = resolveSiteRouteChrome('/community-calendar');
+    expect(chrome.isMeetingsMode).toBe(true);
+    expect(chrome.isFeaturePageMode).toBe(true);
+    expect(chrome.isNotFoundMode).toBe(false);
+  });
+
   it('marks the municipal code assistant as a feature page', () => {
     const chrome = resolveSiteRouteChrome('/ordinances');
     expect(chrome.isOrdinancesMode).toBe(true);

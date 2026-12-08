@@ -91,14 +91,15 @@
       </section>
 
       <footer class="accessibility-action-row grid gap-3">
-        <a
+        <button
+          type="button"
           class="accessibility-action"
           [class.is-disabled]="!accessibilityMailtoHref()"
-          [attr.href]="accessibilityMailtoHref()"
+          [attr.aria-disabled]="!accessibilityMailtoHref()"
           (click)="openAccessibilityMailto($event)"
         >
           {{ copy().actionLabel }}
-        </a>
+        </button>
         @if (status(); as status) {
           <p-message
             class="accessibility-status-message"
