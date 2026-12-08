@@ -204,10 +204,15 @@ export class CmsStack extends cdk.Stack {
         },
       }),
     );
+    // Public site guests read Amplify "public/" keys and clerk newsletter/agenda PDFs
+    // under documents/ (see DocumentUploadService + /news iframe).
     unauthenticatedRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ['s3:GetObject'],
-        resources: [this.documentsBucket.arnForObjects('public/*')],
+        resources: [
+          this.documentsBucket.arnForObjects('public/*'),
+          this.documentsBucket.arnForObjects('documents/*'),
+        ],
       }),
     );
     unauthenticatedRole.addToPolicy(
@@ -215,7 +220,9 @@ export class CmsStack extends cdk.Stack {
         actions: ['s3:ListBucket'],
         resources: [this.documentsBucket.bucketArn],
         conditions: {
-          StringLike: { 's3:prefix': ['public/', 'public/*'] },
+          StringLike: {
+            's3:prefix': ['public/', 'public/*', 'documents/', 'documents/*'],
+          },
         },
       }),
     );

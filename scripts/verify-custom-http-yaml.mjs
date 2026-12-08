@@ -38,12 +38,16 @@ function assertGoogleAnalyticsAndSiteBaselines(csp, label) {
     [/media-src[^;]*data:/, 'media-src must include data: (inline / data URLs if used)'],
     [/media-src[^;]*blob:/, 'media-src must include blob: (MediaSource / blob playback if used)'],
     [
-      /media-src[^;]*townofwiley-documents-storage\.s3\.us-east-2\.amazonaws\.com/i,
-      'media-src must allow documents bucket (logical Amplify name)',
+      /media-src[^;]*\*\.s3\.us-east-2\.amazonaws\.com/i,
+      'media-src must allow https://*.s3.us-east-2.amazonaws.com (documents / newsletter PDFs)',
     ],
     [
-      /media-src[^;]*townofwiley-documents-storage-main\.s3\.us-east-2\.amazonaws\.com/i,
-      'media-src must allow live branch documents bucket (-main suffix)',
+      /frame-src[^;]*\*\.s3\.us-east-2\.amazonaws\.com/i,
+      'frame-src must allow https://*.s3.us-east-2.amazonaws.com for /news newsletter PDF iframe',
+    ],
+    [
+      /connect-src[^;]*\*\.s3\.us-east-2\.amazonaws\.com/i,
+      'connect-src must allow https://*.s3.us-east-2.amazonaws.com for Storage.getUrl / uploads',
     ],
     [
       /connect-src[^;]*\*\.googletagmanager\.com/i,
