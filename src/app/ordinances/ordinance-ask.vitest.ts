@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatOrdinanceCitation, planOrdinanceReply } from './ordinance-ask';
+import {
+  formatOrdinanceCitation,
+  isOrdinanceSendDisabled,
+  planOrdinanceReply,
+} from './ordinance-ask';
 
 describe('planOrdinanceReply', () => {
+  it('ignores an empty draft instead of treating it as a send', () => {
+    expect(planOrdinanceReply('empty', 'https://example.test/ask')).toBe('ignore');
+  });
+
   it('keeps an in-scope question on the page when the endpoint is empty', () => {
     expect(planOrdinanceReply('ordinance', '')).toBe('pending');
     expect(planOrdinanceReply('ordinance', '   ')).toBe('pending');
@@ -13,6 +21,28 @@ describe('planOrdinanceReply', () => {
 
   it('declines an off-topic question without using the endpoint', () => {
     expect(planOrdinanceReply('out-of-scope', 'https://example.test/ask')).toBe('decline');
+  });
+});
+
+describe('isOrdinanceSendDisabled', () => {
+  it('disables send for blank drafts so the button does not look clickable', () => {
+    expect(isOrdinanceSendDisabled('', { tooLong: false, asking: false })).toBe(true);
+    expect(isOrdinanceSendDisabled('   ', { tooLong: false, asking: false })).toBe(true);
+  });
+
+  it('enables send when the draft has text and the form is idle', () => {
+    expect(
+      isOrdinanceSendDisabled('Is a dog license required?', { tooLong: false, asking: false }),
+    ).toBe(false);
+  });
+
+  it('stays disabled while asking or when the draft is too long', () => {
+    expect(
+      isOrdinanceSendDisabled('Is a dog license required?', { tooLong: true, asking: false }),
+    ).toBe(true);
+    expect(
+      isOrdinanceSendDisabled('Is a dog license required?', { tooLong: false, asking: true }),
+    ).toBe(true);
   });
 });
 

@@ -95,8 +95,8 @@
   /* ── Typography ── */
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body:
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Source Sans 3', sans-serif;
+    'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   --font-size-small: 0.875rem;
   --font-size-body: 1rem;
   --font-size-kicker: 0.8125rem;
@@ -162,8 +162,7 @@
   --wiley-alert-urgent-end: color-mix(in srgb, #dc2626 88%, var(--wiley-forest-900));
 }
 
-/* Zinc page, cyan links, gold accent. The gray primary stays dark so the header
-   bar and the white search field keep AA labels. */
+/* Zinc page, forest-gold accents (match light brand; no cyan jump). */
 html.wiley-dark {
   --wiley-cream-0: #18181b;
   --wiley-cream-50: #09090b;
@@ -187,12 +186,12 @@ html.wiley-dark {
   --wiley-ink-500: #a1a1aa;
   --ink-800: #e4e4e7;
 
-  --wiley-color-primary: #2ab5d7;
+  --wiley-color-primary: #edb657;
   --wiley-color-primary-contrast: #09090b;
   --wiley-color-accent: #edb657;
   --wiley-color-accent-contrast: #09090b;
-  --wiley-color-link: #2ab5d7;
-  --wiley-color-link-hover: #8adcf0;
+  --wiley-color-link: #f3d08a;
+  --wiley-color-link-hover: #edb657;
 
   --wiley-header-bg: #18181b;
   --wiley-header-bg-scrolled: #09090b;

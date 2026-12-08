@@ -114,16 +114,23 @@ describe('AccessibilitySupport', () => {
   it('shows the prepared-message state when the report can be sent', () => {
     const component = createHarness();
     const event = { preventDefault: vi.fn() } as unknown as Event;
+    const assign = vi.fn();
+    const href = 'mailto:clerk@townofwiley.gov?subject=Accessibility+barrier+report';
 
-    component.accessibilityMailtoHref = () =>
-      'mailto:clerk@townofwiley.gov?subject=Accessibility+barrier+report';
+    try {
+      vi.stubGlobal('window', { location: { assign } });
+      component.accessibilityMailtoHref = () => href;
 
-    component.openAccessibilityMailto(event);
+      component.openAccessibilityMailto(event);
 
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(component.statusTone.set).toHaveBeenCalledWith('info');
-    expect(component.status.set).toHaveBeenCalledWith(
-      'Your email app should open with a prepared accessibility report. If nothing happens, use the direct phone or email links below.',
-    );
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(assign).toHaveBeenCalledWith(href);
+      expect(component.statusTone.set).toHaveBeenCalledWith('info');
+      expect(component.status.set).toHaveBeenCalledWith(
+        'Your email app should open with a prepared accessibility report. If nothing happens, use the direct phone or email links below.',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

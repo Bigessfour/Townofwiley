@@ -18,7 +18,7 @@
 
 .cms-snapshot__banner {
   display: block;
-  margin-top: 0.75rem;
+  margin-top: var(--space-sm);
 }
 
 .cms-snapshot__hero {
@@ -36,7 +36,7 @@
 .cms-snapshot__hero-media {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-lg, 0.75rem);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--wiley-surface-card-muted);
 }

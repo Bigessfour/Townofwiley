@@ -34,12 +34,11 @@ test.describe('Meeting documents archive', () => {
     await search.fill('Agenda');
   });
 
-  test('redirects /records to /contact with administration contacts', async ({ page }) => {
+  test('redirects /records to /meetings with the documents archive', async ({ page }) => {
     await page.goto('/records', { waitUntil: 'load' });
 
-    await expect(page).toHaveURL(/\/contact$/);
-    await expect(page.getByTestId('contact-administration')).toBeVisible();
-    await expect(page.getByTestId('contact-town-hall')).toBeVisible();
+    await expect(page).toHaveURL(/\/meetings$/);
+    await expect(page.getByTestId('meeting-documents-archive')).toBeVisible();
   });
 
   test('switches meeting archive copy to Spanish', async ({ page }) => {

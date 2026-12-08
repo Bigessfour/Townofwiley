@@ -9,85 +9,12 @@
 
 /* Aura info and warn text can drop under 4.5:1 on the dark zinc surface. */
 :host-context(html.wiley-dark) .cms-shell {
-  --p-message-info-color: var(--wiley-color-link);
-  --p-message-info-background: var(--wiley-alert-info-bg);
-  --p-message-info-border-color: var(--wiley-alert-info-border);
-  --p-message-warn-color: var(--wiley-ink-900);
-  --p-message-warn-background: var(--wiley-alert-warn-bg);
-  --p-message-warn-border-color: var(--wiley-alert-warn-border);
+  @include cms.dark-message-tokens;
 }
 
-/* Global `a { color: inherit }` is unlayered and beats PrimeNG button labels.
-   Child anchors (task cards, task guide) live outside this component's emulated scope. */
-:host ::ng-deep .p-button {
-  box-sizing: border-box;
-  min-height: var(--touch-target-min);
-  min-width: var(--touch-target-min);
-  --p-button-focus-ring-width: var(--focus-ring-width);
-  --p-button-focus-ring-offset: var(--focus-ring-offset-focus);
-  --p-button-focus-ring-color: var(--focus-ring);
-  --p-button-focus-ring-shadow: none;
-  --p-button-primary-focus-ring-color: var(--focus-ring);
-  --p-button-secondary-focus-ring-color: var(--focus-ring);
-  --p-button-danger-focus-ring-color: var(--focus-ring);
-  --p-button-text-primary-focus-ring-color: var(--focus-ring);
-  --p-button-text-secondary-focus-ring-color: var(--focus-ring);
-  --p-button-outlined-primary-focus-ring-color: var(--focus-ring);
-  --p-button-outlined-secondary-focus-ring-color: var(--focus-ring);
-  --p-button-outlined-danger-focus-ring-color: var(--focus-ring);
-  --p-button-primary-focus-ring-shadow: none;
-  --p-button-secondary-focus-ring-shadow: none;
-  --p-button-text-primary-focus-ring-shadow: none;
-  --p-button-outlined-secondary-focus-ring-shadow: none;
-}
-
-:host ::ng-deep .p-button:focus-visible {
-  @include cms.focus-ring;
-}
-
-:host ::ng-deep .p-button.p-button-text,
-:host ::ng-deep .p-button.p-button-text .p-button-label,
-:host ::ng-deep .p-button.p-button-text .p-button-icon {
-  color: var(--wiley-ink-700);
-}
-
-:host ::ng-deep .p-button.p-button-text:hover,
-:host ::ng-deep .p-button.p-button-text:hover .p-button-label,
-:host ::ng-deep .p-button.p-button-text:hover .p-button-icon {
-  color: var(--wiley-ink-900);
-}
-
-:host ::ng-deep a.p-button {
-  box-sizing: border-box;
-  color: var(--p-button-primary-color);
-}
-
-:host ::ng-deep a.p-button:hover {
-  color: var(--p-button-primary-hover-color);
-}
-
-:host ::ng-deep a.p-button.p-button-secondary:not(.p-button-outlined):not(.p-button-text) {
-  color: var(--p-button-secondary-color);
-}
-
-:host ::ng-deep a.p-button.p-button-secondary:not(.p-button-outlined):not(.p-button-text):hover {
-  color: var(--p-button-secondary-hover-color);
-}
-
-:host ::ng-deep a.p-button.p-button-outlined.p-button-secondary {
-  color: var(--p-button-outlined-secondary-color);
-}
-
-:host ::ng-deep a.p-button.p-button-outlined.p-button-secondary:hover {
-  color: var(--p-button-outlined-secondary-hover-color);
-}
-
-:host ::ng-deep a.p-button.p-button-text {
-  color: var(--p-button-text-primary-color);
-}
-
-:host ::ng-deep a.p-button.p-button-text:hover {
-  color: var(--p-button-text-primary-hover-color);
+/* Global `a { color: inherit }` is unlayered and beats PrimeNG button labels. */
+:host {
+  @include cms.primeng-buttons-host;
 }
 
 .cms-header,
@@ -135,7 +62,7 @@
 
 .cms-header__actions {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-xs);
 }
 
 .cms-staff-session {
@@ -151,7 +78,7 @@
 .cms-jump-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  gap: var(--space-xs) var(--space-sm);
   font-weight: 600;
 }
 
@@ -186,18 +113,12 @@
   justify-self: stretch;
   margin: 2rem auto;
   padding: 1rem;
-  border-radius: var(--radius-lg, 0.75rem);
   @include cms.card;
 }
 
 .cms-advanced__summary {
-  font-weight: 700;
   font-size: 1.05rem;
-  cursor: pointer;
-}
-
-.cms-advanced__summary:focus-visible {
-  @include cms.focus-ring;
+  @include cms.disclosure-summary;
 }
 
 .cms-advanced__body {
@@ -212,10 +133,10 @@
 }
 
 .cms-kicker {
-  margin: 0 0 0.35rem;
-  font-size: 0.78rem;
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-kicker);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   @include cms.kicker;
 }
@@ -228,8 +149,11 @@
 
 .cms-title {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+  color: var(--wiley-ink-900);
 }
 
 .cms-copy {
@@ -240,21 +164,19 @@
 }
 
 .cms-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  @include cms.action-toolbar;
 }
 
 .cms-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  padding: 0.8rem 1.2rem;
+  padding: var(--space-xs) var(--space-sm);
   font: inherit;
   white-space: nowrap;
   text-decoration: none;
   @include cms.card;
+  border-radius: var(--radius-full);
   @include cms.touch-target;
 }
 
@@ -268,8 +190,7 @@
 
 .cms-banner,
 .cms-toolbar {
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
@@ -280,9 +201,8 @@
 }
 
 .cms-docs-callout {
-  margin-bottom: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 1.25rem;
+  margin-bottom: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
   @include cms.shadow-subtle;
 }
@@ -295,7 +215,7 @@
 }
 
 .cms-docs-callout__body {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: 0.98rem;
   line-height: 1.55;
   @include cms.ink;
@@ -331,9 +251,7 @@
 }
 
 .cms-section-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  @include cms.action-toolbar;
   margin-bottom: 1rem;
 }
 
@@ -341,11 +259,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1rem;
-  border-radius: 999px;
+  padding: var(--space-xs) var(--space-sm);
   text-decoration: none;
   font-weight: 700;
   @include cms.card;
+  border-radius: var(--radius-full);
   @include cms.touch-target;
 }
 
@@ -362,8 +280,7 @@
 
 .cms-summary-card,
 .editor-section {
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
@@ -391,9 +308,8 @@
 .cms-connection,
 .cms-updates {
   display: grid;
-  gap: 1rem;
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
@@ -435,7 +351,7 @@
 .cms-proof-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -443,9 +359,9 @@
 
 .cms-proof-grid li,
 .cms-model-card {
-  border-radius: 0.85rem;
-  padding: 0.8rem;
+  padding: var(--space-sm);
   @include cms.card;
+  border-radius: var(--radius-lg);
 }
 
 .cms-tabs {
@@ -454,8 +370,7 @@
 }
 
 .cms-tabpanels {
-  border-radius: 1.25rem;
-  padding: 1rem;
+  padding: var(--space-sm);
   @include cms.card;
 }
 
@@ -463,15 +378,14 @@
   grid-column: 1 / -1;
 }
 
+.cms-details {
+  @include cms.disclosure-panel;
+}
+
 .cms-details summary {
   display: grid;
   gap: 0.2rem;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.cms-details summary:focus-visible {
-  @include cms.focus-ring;
+  @include cms.disclosure-summary;
 }
 
 .cms-details summary small {
@@ -481,19 +395,19 @@
 
 .cms-setup-details {
   display: grid;
-  gap: 0.75rem;
-  margin: 1rem 0 0;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 0;
 }
 
 .cms-setup-details .cms-setup-detail-block {
   display: grid;
   grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1.5fr) auto;
-  gap: 0.75rem;
+  gap: var(--space-xs);
   align-items: start;
-  border-radius: 0.85rem;
-  padding: 0.75rem;
+  padding: var(--space-sm);
   @include cms.muted-fill;
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 .cms-setup-detail-block dt {
@@ -544,7 +458,6 @@
 }
 
 .setup-primeng-card.p-card {
-  border-radius: 1.25rem;
   @include cms.card;
 
   ul,
@@ -557,7 +470,7 @@
 
 .setup-card-body {
   display: grid;
-  gap: 0.9rem;
+  gap: var(--space-sm);
 }
 
 .setup-card-title {
@@ -574,7 +487,6 @@
 
 .setup-contact-updates-loading {
   padding: 1rem;
-  border-radius: 1.25rem;
   @include cms.card;
 }
 
@@ -595,47 +507,40 @@
 }
 
 .cms-help-card {
-  border-radius: 1.25rem;
-  padding: 1rem 1.15rem;
+  padding: var(--space-sm) var(--space-md);
   @include cms.card;
 }
 
 .cms-help-kicker {
-  margin: 0 0 0.35rem;
-  font-size: 0.78rem;
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-kicker);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   @include cms.kicker;
 }
 
 .cms-help-card h2 {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: 1.25rem;
 }
 
 .cms-access-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  @include cms.action-toolbar;
   margin: 0 0 1rem;
 }
 
 .cms-help-details {
-  margin: 0.75rem 0 1rem;
+  margin: var(--space-sm) 0 1rem;
+  @include cms.disclosure-panel;
 }
 
 .cms-help-details summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.cms-help-details summary:focus-visible {
-  @include cms.focus-ring;
+  @include cms.disclosure-summary;
 }
 
 .cms-help-details .cms-help-list {
-  margin-top: 0.75rem;
+  margin-top: var(--space-sm);
 }
 
 .cms-help-list {
@@ -688,9 +593,7 @@
 }
 
 .toggle-row {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
+  @include cms.action-toolbar;
   font-weight: 700;
 }
 
@@ -709,8 +612,7 @@
 .notice-editor-card {
   display: grid;
   gap: 1rem;
-  padding: 1.1rem;
-  border-radius: 1.25rem;
+  padding: var(--card-padding);
   @include cms.card;
   @include cms.shadow-medium;
 }
@@ -727,8 +629,7 @@
 .field-group input,
 .field-group textarea {
   width: 100%;
-  border-radius: 0.9rem;
-  padding: 0.85rem 0.95rem;
+  padding: var(--space-xs) var(--space-sm);
   font: inherit;
   @include cms.field;
 }
@@ -739,11 +640,8 @@
 }
 
 .card-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  @include cms.action-toolbar;
   justify-content: space-between;
-  align-items: center;
 }
 
 .card-footer p {

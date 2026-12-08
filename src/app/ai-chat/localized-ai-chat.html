@@ -56,11 +56,13 @@
           [attr.aria-label]="copy().promptsAriaLabel"
         >
           @for (prompt of starterPrompts(); track prompt) {
-            <p-chip
-              [label]="prompt"
+            <button
+              type="button"
+              class="assistant-chip"
               (click)="askPrompt(prompt)"
-              class="assistant-chip cursor-pointer"
-            />
+            >
+              {{ prompt }}
+            </button>
           }
         </div>
       </p-fieldset>

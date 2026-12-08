@@ -6,11 +6,8 @@
 }
 
 .cms-site-status__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3, 0.75rem);
-  margin-top: var(--space-3, 0.75rem);
+  @include cms.action-toolbar;
+  margin-top: var(--space-sm);
 }
 
 .cms-site-status__meta {

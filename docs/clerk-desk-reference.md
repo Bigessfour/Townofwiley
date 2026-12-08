@@ -4,12 +4,31 @@ One-page reference for Town Hall staff. **Admin pages are English only.** The pu
 
 **New staff practice sheet (printable):** [paige-cms-onboarding.md](./paige-cms-onboarding.md) — account, sign-in, connection test, practice saves, newsletter PDF, hard-refresh, bookmarks.
 
+## Admin look and theme (IT)
+
+Staff pages at `/admin` and `/admin/login` use the **same Wiley colors and typography** as the public site (forest, gold, cream surfaces). They are **English only** and tuned for forms, not the bilingual resident layout.
+
+Shared styling lives in the repo (not something clerks edit):
+
+| Piece                               | Path                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| Color and spacing CSS variables     | `src/styles/_wiley-tokens.scss`                                           |
+| PrimeNG button and form preset      | `src/app/wiley-theme-preset.ts` (`WILEY_THEME_PRESET` in `app.config.ts`) |
+| Admin cards, fields, status banners | `src/app/cms-admin/_cms-admin-theme.scss`                                 |
+
+Dark mode on the public site (`html.wiley-dark`) also updates admin surfaces so banners and links stay readable.
+
+**Intentional layout differences from the public site**
+
+- **Column width:** Main admin sections stay within about **1100px** so clerks can scan tasks and forms on one screen; the public site uses wider marketing layouts.
+- **Form density:** Clerk editors use slightly tighter vertical spacing (`form-stack` / `field-stack` in `_cms-admin-theme.scss`) than resident-facing pages so long notices and meeting forms need less scrolling. Colors, buttons, and focus rings still match the public Wiley theme.
+
 ## Bookmarks
 
-| Page                      | URL                                                                                                                                                                                                                    |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Staff sign-in             | https://townofwiley.gov/admin/login                                                                                                                                                                                    |
-| Update website (task hub) | https://townofwiley.gov/admin                                                                                                                                                                                          |
+| Page                      | URL                                                                                                                                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Staff sign-in             | https://townofwiley.gov/admin/login                                                                                                                                                                                     |
+| Update website (task hub) | https://townofwiley.gov/admin                                                                                                                                                                                           |
 | Content editor (IT)       | https://townofwiley.gov/admin → **Advanced (IT)** → **Open content editor**, or [AppSync Queries okoh3…](https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/okoh3v23ord33kuggsg3p5n4sm/v1/queries) |
 
 ## Every update (same steps)

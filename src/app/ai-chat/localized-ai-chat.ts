@@ -12,7 +12,6 @@ import {
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
-import { ChipModule } from 'primeng/chip';
 import { FieldsetModule } from 'primeng/fieldset';
 import { InputTextModule } from 'primeng/inputtext';
 import { PanelModule } from 'primeng/panel';
@@ -193,7 +192,6 @@ const AI_CHAT_COPY: Record<SiteLanguage, AiChatCopy> = {
   imports: [
     ButtonModule,
     CardModule,
-    ChipModule,
     FieldsetModule,
     InputTextModule,
     PanelModule,

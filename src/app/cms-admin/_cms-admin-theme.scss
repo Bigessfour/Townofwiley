@@ -12,10 +12,12 @@
   color: var(--wiley-ink-900);
 }
 
+/* Match public `.wiley-panel` / `.public-page .p-card` border recipe. */
 @mixin card {
   background: var(--wiley-surface-card);
   color: var(--wiley-ink-900);
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
+  border-radius: var(--radius-xl);
 }
 
 @mixin muted-fill {
@@ -44,20 +46,42 @@
 }
 
 @mixin hairline {
-  border-color: color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border-color: color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 @mixin field {
   background: var(--p-form-field-background);
   color: var(--p-form-field-color);
   border: 1px solid var(--p-form-field-border-color);
+  border-radius: var(--radius-md);
   min-height: var(--touch-target-min);
 }
 
+/* Match resident-services `.resident-field` label stack. */
+@mixin field-label {
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  color: var(--wiley-ink-900);
+}
+
+@mixin field-stack {
+  display: grid;
+  gap: 0.25rem;
+}
+
+@mixin form-stack {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Match public focus glow in app.scss (gold ring + soft outer glow). */
 @mixin focus-ring {
-  /* Keep this as one unparsed value. Sass splits var() shorthands and drops the color. */
-  outline: #{"var(--focus-ring-width) solid var(--focus-ring)"};
-  outline-offset: var(--focus-ring-offset-focus);
+  /* Keep outline as one unparsed value. Sass splits var() shorthands and drops the color. */
+  outline: #{'var(--focus-ring-width) solid var(--focus-ring)'};
+  outline-offset: calc(var(--focus-ring-offset-focus) + 1px);
+  box-shadow:
+    0 0 0 0.15rem color-mix(in srgb, var(--surface-card) 88%, transparent),
+    0 0 0 0.45rem var(--focus-ring-glow);
 }
 
 @mixin touch-target {
@@ -95,4 +119,148 @@
 
 @mixin shadow-medium {
   box-shadow: var(--shadow-medium);
+}
+
+@mixin display-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+  color: var(--wiley-ink-900);
+}
+
+/* PrimeNG Aura info/warn on zinc dark surfaces — apply on admin shell roots in dark mode. */
+@mixin dark-message-tokens {
+  --p-message-info-color: var(--wiley-color-link);
+  --p-message-info-background: var(--wiley-alert-info-bg);
+  --p-message-info-border-color: var(--wiley-alert-info-border);
+  --p-message-warn-color: var(--wiley-ink-900);
+  --p-message-warn-background: var(--wiley-alert-warn-bg);
+  --p-message-warn-border-color: var(--wiley-alert-warn-border);
+}
+
+/* Flex rows of admin actions (toolbars, footers, connection buttons). */
+@mixin action-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Native <details> blocks (IT advanced, help, optional fields). */
+@mixin disclosure-panel {
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  @include muted-fill;
+  @include hairline;
+  border-style: solid;
+  border-width: 1px;
+}
+
+@mixin disclosure-summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: var(--space-xs) 0;
+
+  &::-webkit-details-marker {
+    color: var(--wiley-color-link);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+/* Upload shortcuts and file pickers — link-tinted dashed target (public focus recipe). */
+@mixin upload-target {
+  border: 1px dashed color-mix(in srgb, var(--wiley-color-link) 28%, var(--wiley-cream-100));
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--wiley-color-link) 4%, var(--wiley-surface-card));
+  color: var(--wiley-ink-900);
+}
+
+@mixin upload-target-emphasis {
+  border: 2px dashed color-mix(in srgb, var(--wiley-color-link) 35%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--wiley-surface-card);
+  color: var(--wiley-color-link);
+}
+
+@mixin upload-target-emphasis-hover {
+  border-color: var(--wiley-color-link);
+  background: color-mix(in srgb, var(--wiley-color-link) 8%, var(--wiley-surface-card));
+  @include link-hover;
+}
+
+/* PrimeNG button focus + link-colored anchors on admin shells (include on :host). */
+@mixin primeng-buttons-host {
+  ::ng-deep .p-button {
+    box-sizing: border-box;
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    --p-button-focus-ring-width: var(--focus-ring-width);
+    --p-button-focus-ring-offset: var(--focus-ring-offset-focus);
+    --p-button-focus-ring-color: var(--focus-ring);
+    --p-button-focus-ring-shadow: none;
+    --p-button-primary-focus-ring-color: var(--focus-ring);
+    --p-button-secondary-focus-ring-color: var(--focus-ring);
+    --p-button-danger-focus-ring-color: var(--focus-ring);
+    --p-button-text-primary-focus-ring-color: var(--focus-ring);
+    --p-button-text-secondary-focus-ring-color: var(--focus-ring);
+    --p-button-outlined-primary-focus-ring-color: var(--focus-ring);
+    --p-button-outlined-secondary-focus-ring-color: var(--focus-ring);
+    --p-button-outlined-danger-focus-ring-color: var(--focus-ring);
+    --p-button-primary-focus-ring-shadow: none;
+    --p-button-secondary-focus-ring-shadow: none;
+    --p-button-text-primary-focus-ring-shadow: none;
+    --p-button-outlined-secondary-focus-ring-shadow: none;
+  }
+
+  ::ng-deep .p-button:focus-visible {
+    @include focus-ring;
+  }
+
+  ::ng-deep .p-button.p-button-text,
+  ::ng-deep .p-button.p-button-text .p-button-label,
+  ::ng-deep .p-button.p-button-text .p-button-icon {
+    color: var(--wiley-ink-700);
+  }
+
+  ::ng-deep .p-button.p-button-text:hover,
+  ::ng-deep .p-button.p-button-text:hover .p-button-label,
+  ::ng-deep .p-button.p-button-text:hover .p-button-icon {
+    color: var(--wiley-ink-900);
+  }
+
+  ::ng-deep a.p-button {
+    box-sizing: border-box;
+    color: var(--p-button-primary-color);
+  }
+
+  ::ng-deep a.p-button:hover {
+    color: var(--p-button-primary-hover-color);
+  }
+
+  ::ng-deep a.p-button.p-button-secondary:not(.p-button-outlined):not(.p-button-text) {
+    color: var(--p-button-secondary-color);
+  }
+
+  ::ng-deep a.p-button.p-button-secondary:not(.p-button-outlined):not(.p-button-text):hover {
+    color: var(--p-button-secondary-hover-color);
+  }
+
+  ::ng-deep a.p-button.p-button-outlined.p-button-secondary {
+    color: var(--p-button-outlined-secondary-color);
+  }
+
+  ::ng-deep a.p-button.p-button-outlined.p-button-secondary:hover {
+    color: var(--p-button-outlined-secondary-hover-color);
+  }
+
+  ::ng-deep a.p-button.p-button-text {
+    color: var(--p-button-text-primary-color);
+  }
+
+  ::ng-deep a.p-button.p-button-text:hover {
+    color: var(--p-button-text-primary-hover-color);
+  }
 }

@@ -1,8 +1,8 @@
 .this-week {
   display: grid;
-  gap: var(--space-4, 1rem);
-  padding: var(--space-5, 1.25rem) var(--space-4, 1rem);
-  border-radius: var(--radius-lg, 1rem);
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-sm);
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--wiley-surface-card) 92%, var(--wiley-color-primary));
   border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 12%, transparent);
   box-shadow: var(--shadow-subtle);
@@ -10,16 +10,16 @@
 
 .this-week__kicker {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--font-size-kicker);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }
 
 .this-week__heading {
   margin: 0.25rem 0 0;
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-heading);
 }
 
 .this-week__list {
@@ -27,11 +27,11 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3, 0.75rem);
+  gap: var(--space-sm);
 }
 
 .this-week__item {
-  border-radius: var(--radius-md, 0.75rem);
+  border-radius: var(--radius-md);
   border-left: 4px solid var(--wiley-color-primary);
   background: color-mix(in srgb, var(--wiley-surface-card) 88%, transparent);
 }
@@ -44,7 +44,7 @@
   display: grid;
   gap: 0.15rem;
   min-height: var(--touch-target-min);
-  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  padding: var(--space-xs) var(--space-sm);
   text-decoration: none;
   color: inherit;
 }
@@ -55,7 +55,7 @@
 }
 
 .this-week__badge {
-  font-size: 0.75rem;
+  font-size: var(--font-size-small);
   font-weight: 600;
   opacity: 0.85;
 }

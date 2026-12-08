@@ -43,7 +43,12 @@ test.describe('cms admin', () => {
       homePage.page.getByRole('heading', { name: /What do you want to update\?/i }),
     ).toBeVisible();
     await expect(homePage.page.getByTestId('cms-task-hub')).toBeVisible();
+    // Main clerk task cards stay visible after public-theme shell styling.
+    await expect(homePage.page.getByTestId('cms-task-post-notice')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-task-add-meeting')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-task-homepage')).toBeVisible();
     await expect(homePage.page.getByTestId('cms-task-update-contact-page')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-task-edit-site-copy')).toBeVisible();
     await expect(homePage.page.getByTestId('cms-task-update-contacts')).toHaveCount(0);
     await expect(homePage.page.getByTestId('cms-task-update-leadership')).toHaveCount(0);
     await expect(homePage.page.getByTestId('cms-task-edit-post-notice')).toBeVisible();
@@ -63,6 +68,12 @@ test.describe('cms admin', () => {
     await expect(
       homePage.page.getByRole('heading', { name: /Edit Town Hall visit/i }),
     ).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-save-record')).toBeVisible();
+
+    await homePage.page.getByTestId('cms-contact-chooser-back').click();
+    await expect(homePage.page.getByTestId('cms-record-editor')).toHaveCount(0);
+    await expect(homePage.page.getByTestId('cms-contact-page-chooser')).toBeVisible();
+    await expect(homePage.page.getByTestId('cms-contact-section-town-hall')).toBeVisible();
   });
 
   test('Edit content opens the in-app record editor for post a notice', async ({ homePage }) => {
@@ -102,7 +113,9 @@ test.describe('cms admin', () => {
     await expect(homePage.page.getByTestId('cms-meeting-upload-submit')).toBeVisible();
   });
 
-  test.skip('clerk can publish a meeting PDF via mocked presign + AppSync', async ({ homePage }) => {
+  test.skip('clerk can publish a meeting PDF via mocked presign + AppSync', async ({
+    homePage,
+  }) => {
     await installClerkWriteMocks(homePage.page);
     homePage.page.on('dialog', async (dialog) => {
       await dialog.accept();

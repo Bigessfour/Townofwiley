@@ -1,5 +1,6 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
+import { phoneOrEmailValidator } from './phone-or-email.validator';
 import { ResidentServices } from './resident-services';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,7 +25,7 @@ function createHarness(): ResidentServicesHarness {
     }),
     preferredContact: new FormControl('jordan@example.com', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, phoneOrEmailValidator],
     }),
   });
 
@@ -34,6 +35,7 @@ function createHarness(): ResidentServicesHarness {
         'Complete the required fields so the site can prepare the message with the right details.',
       requiredFieldMessage: 'This field is required.',
       invalidEmailMessage: 'Enter a valid email address.',
+      invalidPhoneOrEmailMessage: 'Enter a valid email address or a phone number with area code.',
       issueSubject: 'Town issue report',
       recordsSubject: 'Records or clerk request',
       issueCategoryLabel: 'Issue type',
@@ -88,6 +90,28 @@ describe('ResidentServices validation helpers', () => {
 
     expect(component.validationMessage(control, 'Location')).toBe(
       'Location: This field is required.',
+    );
+  });
+
+  it('surfaces invalidEmailMessage for bad preferredContact emails', () => {
+    const component = createHarness();
+    const control = component.issueForm.controls.preferredContact as FormControl;
+    control.setValue('not-an-email@');
+    control.markAsTouched();
+
+    expect(component.validationMessage(control, 'Best phone or email for follow-up')).toBe(
+      'Enter a valid email address.',
+    );
+  });
+
+  it('surfaces phone-or-email copy for short phone values', () => {
+    const component = createHarness();
+    const control = component.issueForm.controls.preferredContact as FormControl;
+    control.setValue('555');
+    control.markAsTouched();
+
+    expect(component.validationMessage(control, 'Best phone or email for follow-up')).toBe(
+      'Enter a valid email address or a phone number with area code.',
     );
   });
 });

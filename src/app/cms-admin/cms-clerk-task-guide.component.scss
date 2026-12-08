@@ -1,12 +1,10 @@
 @use './cms-admin-theme' as cms;
 
 .cms-task-guide {
-  margin: 1.25rem 0;
-  padding: 1.25rem;
-  border-radius: var(--radius-lg, 0.75rem);
-  background: var(--wiley-cream-50);
-  border: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
-  color: var(--wiley-ink-900);
+  margin: var(--space-md) 0;
+  padding: var(--card-padding);
+  @include cms.card;
+  @include cms.shadow-subtle;
 }
 
 .cms-task-guide__title {
@@ -27,12 +25,9 @@
 }
 
 .cms-task-guide__form-panel {
-  margin: 1rem 0;
-  padding: 1.25rem;
-  border-radius: var(--radius-lg, 0.75rem);
-  background: var(--wiley-surface-card);
-  border: 2px solid color-mix(in srgb, var(--wiley-color-primary) 22%, transparent);
-  color: var(--wiley-ink-900);
+  margin: var(--space-sm) 0;
+  padding: var(--card-padding);
+  @include cms.card;
   @include cms.shadow-medium;
 }
 
@@ -63,20 +58,20 @@
 }
 
 .cms-inline-form form {
-  display: grid;
-  gap: 1rem;
+  @include cms.form-stack;
 }
 
 .cms-inline-form .field-group {
-  display: grid;
-  gap: 0.45rem;
+  @include cms.field-stack;
 }
 
-.cms-inline-form .field-group label,
 .cms-inline-form label.field-group {
-  display: grid;
-  gap: 0.45rem;
-  font-weight: 700;
+  @include cms.field-stack;
+  @include cms.field-label;
+}
+
+.cms-inline-form .field-group > label {
+  @include cms.field-label;
 }
 
 .cms-inline-form .field-help {
@@ -92,8 +87,7 @@
 .cms-inline-form textarea {
   width: 100%;
   max-width: 40rem;
-  border-radius: 0.75rem;
-  padding: 0.85rem 0.95rem;
+  padding: var(--space-xs) var(--space-sm);
   font: inherit;
   @include cms.field;
 }
@@ -127,7 +121,7 @@
 
 .cms-success,
 .cms-error {
-  margin: 0.75rem 0 0;
+  margin: var(--space-sm) 0 0;
   line-height: 1.5;
 }
 
@@ -140,19 +134,13 @@
 }
 
 .cms-task-guide__help {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  margin-top: var(--space-md);
+  @include cms.disclosure-panel;
 }
 
 .cms-task-guide__help summary {
-  cursor: pointer;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
-}
-
-.cms-task-guide__help summary:focus-visible {
-  @include cms.focus-ring;
+  @include cms.disclosure-summary;
+  margin-bottom: var(--space-sm);
 }
 
 .cms-task-guide__steps {

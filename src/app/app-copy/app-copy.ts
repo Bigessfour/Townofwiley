@@ -9,6 +9,7 @@ export const APP_COPY: Record<SiteLanguage, AppCopy> = {
   en: {
     skipLinkLabel: 'Skip to main content',
     homeLabel: 'Home',
+    primaryNavAriaLabel: 'Primary',
     primaryNavServicesLabel: 'Services',
     primaryNavMeetingsLabel: 'Meetings',
     primaryNavDocumentsLabel: 'Meetings & documents',
@@ -477,6 +478,7 @@ export const APP_COPY: Record<SiteLanguage, AppCopy> = {
   es: {
     skipLinkLabel: 'Saltar al contenido principal',
     homeLabel: 'Inicio',
+    primaryNavAriaLabel: 'Principal',
     primaryNavServicesLabel: 'Servicios',
     primaryNavMeetingsLabel: 'Reuniones',
     primaryNavDocumentsLabel: 'Reuniones y documentos',

@@ -27,10 +27,14 @@ export class CmsSiteStatusComponent {
     if (this.cmsStore.isLoading() || this.refreshing()) {
       return 'loading';
     }
-    if (this.cmsStore.hasLoadFailed() || this.cmsStore.loadError()) {
+    if (this.cmsStore.hasLoadFailed()) {
       return 'error';
     }
     const source = this.cmsStore.contentSource();
+    // Live fetch failed but a snapshot is on screen: warn clerks, keep residents quiet.
+    if (source === 'cached' && this.cmsStore.loadError()) {
+      return 'warning';
+    }
     if (source === 'live' || source === 'cached') {
       return 'ok';
     }
@@ -46,6 +50,9 @@ export class CmsSiteStatusComponent {
       case 'ok':
         return 'The website is connected to your saved content. After you save in the editor, refresh the public page to verify.';
       default:
+        if (this.cmsStore.contentSource() === 'cached' && this.cmsStore.loadError()) {
+          return 'The website is showing a saved copy while live content reconnects. New saves might take longer to appear.';
+        }
         return 'The website may be showing default setup text until content is saved in the editor. If you already saved, call Town Hall at (719) 829-4974.';
     }
   });

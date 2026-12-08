@@ -22,6 +22,7 @@ describe('isPathRegisteredAppRoute', () => {
     expect(isPathRegisteredAppRoute('/admin/new-staff')).toBe(true);
     expect(isPathRegisteredAppRoute('/weather')).toBe(true);
     expect(isPathRegisteredAppRoute('/weather/')).toBe(true);
+    expect(isPathRegisteredAppRoute('/community-calendar')).toBe(true);
     expect(isPathRegisteredAppRoute('/services?x=y')).toBe(true);
     expect(isPathRegisteredAppRoute('/not-a-real-town-route-xyz')).toBe(false);
   });

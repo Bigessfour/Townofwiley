@@ -1,24 +1,24 @@
 .community-calendar {
   max-width: 56rem;
   margin: 0 auto;
-  padding: var(--space-6, 1.5rem) var(--space-4, 1rem) var(--space-10, 2.5rem);
+  padding: var(--space-md) var(--space-sm) var(--space-xl);
 }
 
 .community-calendar__intro {
-  margin-bottom: var(--space-6, 1.5rem);
+  margin-bottom: var(--space-md);
 }
 
 .community-calendar__separation {
-  margin-top: var(--space-4, 1rem);
-  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  margin-top: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
   border-left: 4px solid var(--p-primary-color, #1f4b57);
   background: color-mix(in srgb, var(--p-primary-color, #1f4b57) 8%, transparent);
 }
 
 .community-calendar__filters {
   display: grid;
-  gap: var(--space-2, 0.5rem);
-  margin-bottom: var(--space-6, 1.5rem);
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
 }
 
 .community-calendar__filter-label {
@@ -26,7 +26,7 @@
 }
 
 .community-calendar__status {
-  margin-bottom: var(--space-6, 1.5rem);
+  margin-bottom: var(--space-md);
 }
 
 .community-calendar__cards {
@@ -34,11 +34,11 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-4, 1rem);
+  gap: var(--space-sm);
 }
 
 .community-calendar__card {
-  padding: var(--space-4, 1rem);
+  padding: var(--space-sm);
   border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
   border-radius: var(--radius-md, 0.75rem);
 }
@@ -46,8 +46,8 @@
 .community-calendar__card-meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2, 0.5rem);
-  margin-bottom: var(--space-2, 0.5rem);
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
 }
 
 .community-calendar__category {
@@ -74,17 +74,17 @@
 .community-calendar__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2, 0.5rem);
-  margin-top: var(--space-3, 0.75rem);
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
 }
 
 .community-calendar__month {
-  margin-top: var(--space-8, 2rem);
+  margin-top: var(--space-lg);
 }
 
 .community-calendar__submit {
-  margin-top: var(--space-10, 2.5rem);
-  padding-top: var(--space-6, 1.5rem);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-md);
   border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 
@@ -94,7 +94,7 @@
 
 .community-calendar__form {
   display: grid;
-  gap: var(--space-4, 1rem);
+  gap: var(--space-sm);
   grid-template-columns: 1fr;
 }
 
@@ -111,7 +111,7 @@
 
 .community-calendar__field {
   display: grid;
-  gap: var(--space-2, 0.5rem);
+  gap: var(--space-xs);
 }
 
 .community-calendar__field input,

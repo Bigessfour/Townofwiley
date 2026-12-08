@@ -3,17 +3,21 @@
 .cms-task-hub__heading {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0 0 0.35rem;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
 }
 
 .cms-task-hub__title {
   margin: 0;
-  font-size: 1.35rem;
+  font-family: var(--font-display);
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+  color: var(--wiley-ink-900);
 }
 
 .cms-task-hub__lead {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-sm);
   max-width: 42rem;
   @include cms.muted;
 }
@@ -29,19 +33,29 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: var(--space-sm);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
 }
 
 .cms-task-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-sm);
   height: 100%;
-  padding: 1.1rem;
-  border-radius: var(--radius-xl, 1rem);
+  padding: var(--card-padding);
   @include cms.card;
   @include cms.shadow-subtle;
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+
+.cms-task-card:hover,
+.cms-task-card:focus-within {
+  border-color: color-mix(in srgb, var(--wiley-forest-600) 35%, var(--wiley-cream-100));
+  box-shadow: var(--shadow-medium);
+  transform: var(--lift-hover);
 }
 
 .cms-task-card__header {
@@ -62,7 +76,7 @@
 }
 
 .cms-task-card__icon {
-  color: var(--wiley-color-primary);
+  color: var(--wiley-color-link);
   font-size: 1rem;
 }
 

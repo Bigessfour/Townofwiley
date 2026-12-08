@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
+import { phoneOrEmailValidator } from './phone-or-email.validator';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { CardModule } from 'primeng/card';
@@ -22,6 +23,7 @@ import {
 } from '../site-cms-content';
 import { SiteLanguage, SiteLanguageService } from '../site-language';
 import { ResidentIssuePanel } from './panels/issue-panel';
+import { resolveServicesFragmentNavigation } from './resolve-services-fragment-navigation';
 
 type IssueCategory = 'water' | 'street' | 'streetlight' | 'property' | 'other';
 type ServicePanelId = 'payment' | 'issue' | 'weather';
@@ -92,6 +94,7 @@ interface ResidentServicesCopy {
   issueCategories: SelectOption<IssueCategory>[];
   requiredFieldMessage: string;
   invalidEmailMessage: string;
+  invalidPhoneOrEmailMessage: string;
 }
 
 const RESIDENT_SERVICES_COPY: Record<SiteLanguage, ResidentServicesCopy> = {
@@ -157,6 +160,7 @@ const RESIDENT_SERVICES_COPY: Record<SiteLanguage, ResidentServicesCopy> = {
     ],
     requiredFieldMessage: 'This field is required.',
     invalidEmailMessage: 'Enter a valid email address.',
+    invalidPhoneOrEmailMessage: 'Enter a valid email address or a phone number with area code.',
   },
   es: {
     sectionKicker: 'Servicios para residentes',
@@ -221,6 +225,8 @@ const RESIDENT_SERVICES_COPY: Record<SiteLanguage, ResidentServicesCopy> = {
     ],
     requiredFieldMessage: 'Este campo es obligatorio.',
     invalidEmailMessage: 'Ingrese un correo electronico valido.',
+    invalidPhoneOrEmailMessage:
+      'Ingrese un correo electronico valido o un telefono con codigo de area.',
   },
 };
 
@@ -299,7 +305,7 @@ export class ResidentServices {
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     preferredContact: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, phoneOrEmailValidator],
     }),
   });
 
@@ -342,12 +348,9 @@ export class ResidentServices {
         this.scrollToIssueReport();
         return;
       }
-      if (fragment === 'payment-help') {
-        void this.router.navigate(['/pay-bill'], { replaceUrl: true });
-        return;
-      }
-      if (fragment === 'weather-alerts') {
-        void this.router.navigate(['/weather'], { replaceUrl: true });
+      const redirect = resolveServicesFragmentNavigation(fragment);
+      if (redirect) {
+        void this.router.navigate(redirect.commands, redirect.extras);
       }
     });
   }
@@ -399,6 +402,10 @@ export class ResidentServices {
 
     if (control.hasError('email')) {
       return this.copy().invalidEmailMessage;
+    }
+
+    if (control.hasError('phoneOrEmail')) {
+      return this.copy().invalidPhoneOrEmailMessage;
     }
 
     if (control.hasError('required')) {

@@ -11,11 +11,11 @@ test.describe('legacy path redirects', () => {
     await expect(page).toHaveURL(/\/services#issue-report$/);
   });
 
-  test('keeps /documents → /meetings and /records → /contact', async ({ page }) => {
+  test('keeps /documents → /meetings and /records → /meetings', async ({ page }) => {
     await page.goto('/documents', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/meetings$/);
 
     await page.goto('/records', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/meetings$/);
   });
 });

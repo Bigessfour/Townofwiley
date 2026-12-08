@@ -11,6 +11,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
 import { startWith } from 'rxjs';
+import { ariaDescribedByWhen } from '../forms/aria-described-by';
 import { publicRequiredFieldMessage } from '../forms/public-field-validation';
 import {
   CmsContact,
@@ -179,9 +180,15 @@ export class AccessibilitySupport {
     });
   }
 
+  protected describedBy(errorId: string, hasVisibleError: boolean): string | null {
+    return ariaDescribedByWhen(errorId, hasVisibleError);
+  }
+
   protected openAccessibilityMailto(event: Event): void {
-    if (!this.accessibilityMailtoHref()) {
-      event.preventDefault();
+    event.preventDefault();
+    const href = this.accessibilityMailtoHref();
+
+    if (!href) {
       this.reportForm.markAllAsTouched();
       this.statusTone.set('error');
       this.status.set(this.copy().validationMessage);
@@ -190,6 +197,10 @@ export class AccessibilitySupport {
 
     this.statusTone.set('info');
     this.status.set(this.copy().mailClientMessage);
+
+    if (typeof window !== 'undefined') {
+      window.location.assign(href);
+    }
   }
 
   private findContact(id: string): CmsContact | null {

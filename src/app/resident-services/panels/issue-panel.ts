@@ -6,6 +6,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
+import { ariaDescribedByWhen } from '../../forms/aria-described-by';
 
 export type IssueCategory = 'water' | 'street' | 'streetlight' | 'property' | 'other';
 
@@ -60,6 +61,10 @@ export class ResidentIssuePanel {
     input.required<(control: AbstractControl, fieldLabel: string) => string | null>();
 
   readonly submitIssue = output<void>();
+
+  protected describedBy(errorId: string, hasVisibleError: boolean): string | null {
+    return ariaDescribedByWhen(errorId, hasVisibleError);
+  }
 
   protected onSubmit(): void {
     this.submitIssue.emit();

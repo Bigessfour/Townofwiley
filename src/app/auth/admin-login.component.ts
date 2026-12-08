@@ -12,6 +12,7 @@ import {
   type ValidationErrors,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { ADMIN_LOGIN_COPY } from './admin-login-copy';
@@ -32,7 +33,7 @@ function newPasswordsMatch(group: {
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [ReactiveFormsModule, MessageModule, RouterLink, InputTextModule],
+  imports: [ReactiveFormsModule, ButtonModule, MessageModule, RouterLink, InputTextModule],
   templateUrl: './admin-login.component.html',
   styleUrl: './admin-login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

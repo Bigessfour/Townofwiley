@@ -54,19 +54,9 @@
 .search-panel {
   display: grid;
   gap: var(--section-gap-compact);
-  padding: var(--panel-padding);
+  padding: var(--panel-padding-compact);
   border-radius: var(--radius-xl);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--wiley-surface-card) 94%, transparent),
-      color-mix(in srgb, var(--wiley-cream-50) 92%, transparent)
-    ),
-    radial-gradient(
-      circle at top,
-      color-mix(in srgb, var(--wiley-forest-900) 5%, transparent),
-      transparent 28%
-    );
+  background: var(--wiley-surface-card);
   color: var(--ink-900);
   box-shadow: var(--shadow-medium);
 }
@@ -256,7 +246,8 @@
 }
 
 .landing-shortcuts.panel,
-.search-panel {
+.search-panel,
+.landing-weather-section.panel {
   gap: var(--space-md);
   padding: var(--panel-padding-compact);
 }
@@ -345,6 +336,7 @@
   box-shadow: var(--shadow-medium);
 }
 
+/* Lift only interactive cards — not section wrappers (.panel, .landing-shortcuts, .support-strip). */
 .public-card,
 .task-card,
 .feature-card,
@@ -353,9 +345,6 @@
 .meeting-card,
 .calendar-card,
 .hero-card,
-.landing-shortcuts,
-.support-strip,
-.panel,
 .fact-card,
 .service-card,
 .contact-card {
@@ -384,10 +373,6 @@
 .calendar-card:focus-visible,
 .hero-card:hover,
 .hero-card:focus-visible,
-.landing-shortcuts:hover,
-.landing-shortcuts:focus-visible,
-.support-strip:hover,
-.support-strip:focus-visible,
 .fact-card:hover,
 .fact-card:focus-visible,
 .service-card:hover,

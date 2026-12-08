@@ -20,7 +20,9 @@
       <p-message severity="success" class="admin-login__banner">{{ successMessage()! }}</p-message>
     }
     @if (loadError()) {
-      <p-message severity="error" class="admin-login__banner">{{ loadError()! }}</p-message>
+      <p-message id="admin-login-error" severity="error" class="admin-login__banner">{{
+        loadError()!
+      }}</p-message>
     }
 
     @switch (step()) {
@@ -45,6 +47,7 @@
               [attr.aria-invalid]="
                 signInForm.controls.email.invalid && signInForm.controls.email.touched
               "
+              [attr.aria-describedby]="loadError() ? 'admin-login-error' : null"
             />
           </label>
           <label class="admin-login__field" for="admin-login-password">
@@ -60,6 +63,7 @@
               [attr.aria-invalid]="
                 signInForm.controls.password.invalid && signInForm.controls.password.touched
               "
+              [attr.aria-describedby]="loadError() ? 'admin-login-error' : null"
             />
           </label>
           <p class="admin-login__secondary-action">
@@ -72,33 +76,30 @@
               {{ copy.forgotPasswordLink }}
             </button>
           </p>
-          <button
+          <p-button
             type="submit"
-            class="button-cta button-cta--solid admin-login__submit"
+            severity="primary"
+            styleClass="admin-login__submit"
             data-testid="admin-login-submit"
+            [label]="submitting() ? copy.signingInLabel : copy.signInLabel"
             [disabled]="signInForm.invalid || submitting()"
-          >
-            @if (submitting()) {
-              {{ copy.signingInLabel }}
-            } @else {
-              {{ copy.signInLabel }}
-            }
-          </button>
+          />
 
           <!-- Hosted UI redirect option (OAuth code grant back to this page).
                The live Cognito client (townofwiley-staff-web) has matching CallbackURLs
                for https://townofwiley.gov/admin/login (and www + localhost).
                Direct password form above remains the primary branded experience. -->
           <div class="admin-login__or"><span>or</span></div>
-          <button
+          <p-button
             type="button"
-            class="button-cta admin-login__hosted"
+            severity="secondary"
+            [outlined]="true"
+            styleClass="admin-login__hosted"
             data-testid="admin-login-hosted"
-            (click)="signInViaHosted()"
+            label="Sign in via Cognito hosted page"
+            (onClick)="signInViaHosted()"
             [disabled]="submitting()"
-          >
-            Sign in via Cognito hosted page
-          </button>
+          />
         </form>
       }
       @case ('newPassword') {
@@ -137,18 +138,14 @@
               severity="warn"
               class="admin-login__banner">{{ copy.passwordMismatch }}</p-message>
           }
-          <button
+          <p-button
             type="submit"
-            class="button-cta button-cta--solid admin-login__submit"
+            severity="primary"
+            styleClass="admin-login__submit"
             data-testid="admin-login-submit"
+            [label]="submitting() ? copy.signingInLabel : copy.setPasswordLabel"
             [disabled]="newPasswordForm.invalid || submitting()"
-          >
-            @if (submitting()) {
-              {{ copy.signingInLabel }}
-            } @else {
-              {{ copy.setPasswordLabel }}
-            }
-          </button>
+          />
         </form>
       }
       @case ('forgotPassword') {
@@ -181,18 +178,14 @@
                 {{ copy.backToSignIn }}
               </button>
             </p>
-            <button
+            <p-button
               type="submit"
-              class="button-cta button-cta--solid admin-login__submit"
+              severity="primary"
+              styleClass="admin-login__submit"
               data-testid="admin-login-forgot-submit"
+              [label]="submitting() ? copy.sendingResetCodeLabel : copy.sendResetCodeLabel"
               [disabled]="forgotPasswordForm.invalid || submitting()"
-            >
-              @if (submitting()) {
-                {{ copy.sendingResetCodeLabel }}
-              } @else {
-                {{ copy.sendResetCodeLabel }}
-              }
-            </button>
+            />
           </form>
         </section>
       }
@@ -258,18 +251,14 @@
                 {{ copy.backToSignIn }}
               </button>
             </p>
-            <button
+            <p-button
               type="submit"
-              class="button-cta button-cta--solid admin-login__submit"
+              severity="primary"
+              styleClass="admin-login__submit"
               data-testid="admin-login-reset-submit"
+              [label]="submitting() ? copy.savingPasswordLabel : copy.saveNewPasswordLabel"
               [disabled]="confirmResetForm.invalid || submitting()"
-            >
-              @if (submitting()) {
-                {{ copy.savingPasswordLabel }}
-              } @else {
-                {{ copy.saveNewPasswordLabel }}
-              }
-            </button>
+            />
           </form>
         </section>
       }
@@ -277,8 +266,6 @@
 
     <p class="admin-login__footer">
       <a routerLink="/">{{ copy.returnHome }}</a>
-      ·
-      <a routerLink="/admin">{{ copy.adminHubLabel }}</a>
     </p>
   </section>
 </main>

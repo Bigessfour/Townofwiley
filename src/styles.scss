@@ -1,11 +1,10 @@
 @use './styles/wiley-tokens';
 @use './styles/wiley-layout';
 /* Global tokens and layout. Dark surfaces come from html.wiley-dark. */
-@import '@fontsource/fraunces/600.css';
-@import '@fontsource/fraunces/700.css';
-@import '@fontsource/source-sans-3/400.css';
-@import '@fontsource/source-sans-3/600.css';
-@import 'primeicons/primeicons.css';
+@import '@fontsource/fraunces/latin-600.css';
+@import '@fontsource/fraunces/latin-700.css';
+@import '@fontsource/source-sans-3/latin-400.css';
+@import '@fontsource/source-sans-3/latin-600.css';
 
 :root {
   --spacing-unit: 1.125rem;
@@ -107,15 +106,12 @@ body {
     'calt' 1;
   color: var(--text-on-bg);
   line-height: inherit;
-  background:
-    radial-gradient(circle at top left, var(--page-glow-warm), transparent 24%),
-    radial-gradient(circle at 85% 12%, var(--page-glow-cool), transparent 22%),
-    linear-gradient(
-      180deg,
-      var(--page-backdrop-start) 0%,
-      var(--page-backdrop-mid) 42%,
-      var(--page-backdrop-end) 100%
-    );
+  background: linear-gradient(
+    180deg,
+    var(--page-backdrop-start) 0%,
+    var(--page-backdrop-mid) 42%,
+    var(--page-backdrop-end) 100%
+  );
 }
 
 /* PrimeNG Toast sets inline top: 20px — offset so messages clear mega menu / header controls. */
@@ -774,59 +770,7 @@ p-tag.section-kicker-tag .p-tag {
   outline-offset: 3px;
 }
 
-.hero-landing {
-  position: relative;
-  width: 100vw;
-  min-height: 32.5rem;
-  margin-top: 0;
-  margin-left: calc(50% - 50vw);
-  overflow: hidden;
-  background: var(--wiley-navy-800);
-}
-
-.hero-landing-media,
-.hero-landing-scrim {
-  position: absolute;
-  inset: 0;
-}
-
-.hero-landing-media {
-  margin: 0;
-}
-
-.hero-landing-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% center;
-  display: block;
-  transform: scale(1.01);
-}
-
-.hero-landing-scrim {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--wiley-navy-950) 55%, transparent) 0%,
-    color-mix(in srgb, var(--wiley-navy-900) 72%, transparent) 100%
-  );
-}
-
-.hero-landing-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32.5rem;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0 20px;
-  text-align: center;
-}
-
-.hero-content {
-  z-index: 2;
-}
+/* Hero layout SSOT: `src/app/app.scss` (.hero-landing*). Do not redeclare here. */
 
 @media (max-width: 960px) {
   .site-header {
@@ -873,18 +817,6 @@ p-tag.section-kicker-tag .p-tag {
     font-size: 0.78rem;
   }
 
-  .hero-landing {
-    min-height: auto;
-  }
-
-  .hero-landing-inner {
-    min-height: 26rem;
-    padding: 0 1rem;
-  }
-
-  .hero-landing-media img {
-    object-position: 68% center;
-  }
 }
 
 /* Mobile-first improvements for phones (< 640px) */

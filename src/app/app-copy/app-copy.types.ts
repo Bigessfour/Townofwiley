@@ -189,6 +189,7 @@ export interface FeaturePage {
 export interface AppCopy {
   skipLinkLabel: string;
   homeLabel: string;
+  primaryNavAriaLabel: string;
   primaryNavServicesLabel: string;
   primaryNavMeetingsLabel: string;
   primaryNavDocumentsLabel: string;

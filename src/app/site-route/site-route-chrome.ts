@@ -34,7 +34,8 @@ export function resolveSiteRouteChrome(path: string): SiteRouteChrome {
   const isClerkSetupMode = path === '/clerk-setup';
   const isDocumentHubMode = false;
   const isWeatherMode = path === '/weather';
-  const isMeetingsMode = path === '/meetings';
+  /** Legacy `/community-calendar` redirects to meetings; treat as meetings chrome (no 404 flash). */
+  const isMeetingsMode = path === '/meetings' || path === '/community-calendar';
   const isServicesMode = path === '/services';
   const isRecordsMode = false;
   const isContactMode = path === '/contact';

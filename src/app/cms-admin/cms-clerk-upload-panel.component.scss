@@ -1,12 +1,9 @@
 @use './cms-admin-theme' as cms;
 
 .cms-upload-panel {
-  margin: 1rem 0;
-  padding: 1rem;
-  border-radius: var(--radius-lg, 0.75rem);
-  border: 1px dashed color-mix(in srgb, var(--wiley-ink-900) 22%, transparent);
-  background: var(--wiley-surface-card);
-  color: var(--wiley-ink-900);
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm);
+  @include cms.upload-target;
 }
 
 .cms-upload-panel__title {
@@ -15,20 +12,20 @@
 }
 
 .cms-upload-panel__lead {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-sm);
   font-size: 0.9375rem;
   @include cms.muted;
 }
 
 .cms-upload-panel__banner {
   display: block;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-sm);
 }
 
 .cms-upload-panel__file {
   display: inline-flex;
   align-items: center;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-sm);
   font-weight: 600;
   cursor: pointer;
   @include cms.link;
@@ -45,19 +42,17 @@
   padding: 0.5rem;
   background: var(--wiley-surface-card-muted);
   color: var(--wiley-ink-900);
-  border-radius: var(--radius-md, 0.5rem);
+  border-radius: var(--radius-md);
 }
 
 .cms-upload-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  @include cms.action-toolbar;
+  margin-top: var(--space-xs);
 }
 
 .cms-upload-panel__signin {
   display: block;
-  margin: 0.75rem 0 0;
+  margin: var(--space-sm) 0 0;
 }
 
 .cms-upload-panel__signin a {

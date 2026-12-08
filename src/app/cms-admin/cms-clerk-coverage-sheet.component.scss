@@ -1,15 +1,18 @@
 @use './cms-admin-theme' as cms;
 
 .cms-coverage {
-  margin: 1.25rem 0;
-  padding: 1.25rem;
-  border-radius: var(--radius-lg, 0.75rem);
+  margin: var(--space-md) 0;
+  padding: var(--card-padding);
   @include cms.card;
 }
 
 .cms-coverage__title {
-  margin: 0 0 0.5rem;
-  font-size: 1.2rem;
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-display);
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  line-height: var(--line-height-heading);
+  color: var(--wiley-ink-900);
 }
 
 .cms-coverage__lead {
@@ -31,10 +34,10 @@
 
 .cms-coverage__table th,
 .cms-coverage__table td {
-  padding: 0.65rem 0.75rem;
+  padding: var(--space-xs) var(--space-sm);
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid color-mix(in srgb, var(--wiley-ink-900) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--wiley-forest-900) 8%, var(--wiley-cream-100));
 }
 
 .cms-coverage__table th {

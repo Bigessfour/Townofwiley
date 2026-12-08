@@ -85,9 +85,12 @@
 }
 
 .accessibility-action {
+  appearance: none;
   border: 1px solid transparent;
   background: var(--wiley-color-primary);
   color: var(--wiley-color-primary-contrast);
+  font: inherit;
+  cursor: pointer;
 }
 
 .accessibility-action:hover {
@@ -95,11 +98,18 @@
   transform: var(--lift-hover);
 }
 
-.accessibility-action.is-disabled {
-  pointer-events: auto;
+.accessibility-action.is-disabled,
+.accessibility-action[aria-disabled='true'] {
+  cursor: not-allowed;
   background: var(--wiley-surface-card-muted);
   color: var(--wiley-ink-700);
   border-color: color-mix(in srgb, var(--wiley-ink-900) 18%, var(--wiley-cream-100));
+  transform: none;
+  box-shadow: none;
+}
+
+.accessibility-action.is-disabled:hover,
+.accessibility-action[aria-disabled='true']:hover {
   transform: none;
   box-shadow: none;
 }

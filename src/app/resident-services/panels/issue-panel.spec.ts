@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { phoneOrEmailValidator } from '../phone-or-email.validator';
 import { type IssueCategory, type IssueFormGroup, ResidentIssuePanel } from './issue-panel';
 
 function makeIssueForm(): IssueFormGroup {
@@ -11,7 +12,7 @@ function makeIssueForm(): IssueFormGroup {
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     preferredContact: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, phoneOrEmailValidator],
     }),
   });
 }

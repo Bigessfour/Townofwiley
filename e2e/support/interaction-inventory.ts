@@ -48,7 +48,7 @@ export const interactionInventoryIds = [
   'services.payment-panel-toggle',
   'services.issue-report-panel',
 
-  // Records redirect (/records → /contact)
+  // Records redirect (/records → /meetings)
   'records.redirect-contact-assistance',
 
   // Businesses

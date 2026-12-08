@@ -32,14 +32,14 @@ test.describe('services page inventory controls', () => {
 });
 
 test.describe('records redirect inventory controls', () => {
-  test('[records.redirect-contact-assistance] /records redirects to clerk assistance', async ({
+  test('[records.redirect-meetings-documents] /records redirects to meetings documents', async ({
     recordsPage,
   }) => {
     await recordsPage.goto();
 
-    await inventoryStep('Verify /records redirect shows clerk assistance', async () => {
-      await expect(recordsPage.page).toHaveURL(/\/contact$/);
-      await expect(recordsPage.recordsAssistance).toBeVisible();
+    await inventoryStep('Verify /records redirect lands on meetings documents', async () => {
+      await expect(recordsPage.page).toHaveURL(/\/meetings$/);
+      await expect(recordsPage.page.getByTestId('meeting-documents-archive')).toBeVisible();
     });
   });
 });
