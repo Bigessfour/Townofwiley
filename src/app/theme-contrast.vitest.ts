@@ -31,6 +31,10 @@ const textPairs = [
   ['dark primary on page', '#edb657', '#09090b'],
   ['header label on charcoal', '#ffffff', '#2a2927'],
   ['header label on zinc', '#fafafa', '#18181b'],
+  ['hero inverse on forest-950', '#ffffff', '#161514'],
+  ['dark header text on header bg', '#fafafa', '#18181b'],
+  ['dark header text on scrolled bg', '#fafafa', '#09090b'],
+  ['hero status tint on forest-950', '#d4d4d8', '#161514'],
 ] as const;
 
 const boundaryPairs = [

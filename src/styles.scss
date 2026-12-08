@@ -106,15 +106,12 @@ body {
     'calt' 1;
   color: var(--text-on-bg);
   line-height: inherit;
-  background:
-    radial-gradient(circle at top left, var(--page-glow-warm), transparent 24%),
-    radial-gradient(circle at 85% 12%, var(--page-glow-cool), transparent 22%),
-    linear-gradient(
-      180deg,
-      var(--page-backdrop-start) 0%,
-      var(--page-backdrop-mid) 42%,
-      var(--page-backdrop-end) 100%
-    );
+  background: linear-gradient(
+    180deg,
+    var(--page-backdrop-start) 0%,
+    var(--page-backdrop-mid) 42%,
+    var(--page-backdrop-end) 100%
+  );
 }
 
 /* PrimeNG Toast sets inline top: 20px — offset so messages clear mega menu / header controls. */

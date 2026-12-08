@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
+import { phoneOrEmailValidator } from './phone-or-email.validator';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { CardModule } from 'primeng/card';
@@ -300,7 +301,7 @@ export class ResidentServices {
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     preferredContact: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, phoneOrEmailValidator],
     }),
   });
 
@@ -395,7 +396,7 @@ export class ResidentServices {
       return null;
     }
 
-    if (control.hasError('email')) {
+    if (control.hasError('email') || control.hasError('phoneOrEmail')) {
       return this.copy().invalidEmailMessage;
     }
 

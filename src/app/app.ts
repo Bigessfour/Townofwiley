@@ -41,7 +41,6 @@ import {
   DEFAULT_SITE_TITLE,
 } from './shell/browser-meta';
 import {
-  scheduleFragmentScroll,
   scheduleFragmentScrollWithRetry,
   scrollToFragment,
 } from './shell/fragment-scroll';
@@ -198,12 +197,8 @@ export class App {
       return;
     }
 
-    if (fragment === WEATHER_ALERT_SIGNUP_FRAGMENT) {
-      scheduleFragmentScrollWithRetry(`#${fragment}`);
-      return;
-    }
-
-    scheduleFragmentScroll(`#${fragment}`);
+    // Meetings FullCalendar / weather signup / deferred panels may mount late.
+    scheduleFragmentScrollWithRetry(`#${fragment}`);
   });
 
   protected readonly siteSearchForm = new FormGroup({

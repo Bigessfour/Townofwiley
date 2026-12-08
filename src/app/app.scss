@@ -23,15 +23,8 @@
 
   display: block;
   min-height: 100%;
-  background:
-    radial-gradient(circle at 10% 0%, var(--page-glow-warm), transparent 24%),
-    radial-gradient(circle at 88% 18%, var(--page-glow-cool), transparent 28%),
-    linear-gradient(
-      180deg,
-      var(--page-backdrop-end) 0%,
-      var(--page-backdrop-start) 36%,
-      var(--page-backdrop-mid) 100%
-    );
+  /* Page atmosphere lives on `body` once — avoid stacking a second glow layer here. */
+  background: transparent;
 }
 
 @keyframes shimmer-slide {
@@ -2494,13 +2487,8 @@ button:not(:disabled):active,
   padding: clamp(1.25rem, 2.8vw, 2rem);
   border: 1px solid color-mix(in srgb, var(--wiley-inverse) 16%, transparent);
   border-radius: var(--radius-xl);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--wiley-forest-950) 58%, transparent),
-    color-mix(in srgb, var(--wiley-forest-950) 42%, transparent)
-  );
-  box-shadow: 0 28px 64px color-mix(in srgb, var(--wiley-forest-950) 26%, transparent);
-  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--wiley-forest-950) 72%, transparent);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--wiley-forest-950) 22%, transparent);
 }
 
 .hero-landing-eyebrow,
@@ -2559,7 +2547,7 @@ button:not(:disabled):active,
 }
 
 .hero-landing-actions .hero-landing-cta.p-button-outlined.p-button-contrast {
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--wiley-forest-950) 35%, transparent);
 }
 
 .town-title {
