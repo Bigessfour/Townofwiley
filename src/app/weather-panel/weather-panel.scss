@@ -88,18 +88,20 @@
 }
 
 .weather-grid {
-  gap: 1rem;
-  align-items: stretch;
+  gap: var(--space-md);
+  align-items: flex-start;
 }
 
 .weather-forecast {
-  flex: 1.45;
-  gap: 1rem;
+  flex: 1.45 1 0;
+  min-width: 0;
+  gap: var(--space-md);
 }
 
 .weather-alerts {
-  flex: 0.95;
-  gap: 1rem;
+  flex: 0.95 1 0;
+  min-width: 0;
+  gap: var(--space-md);
 }
 
 .weather-current-card,
@@ -111,15 +113,17 @@
 }
 
 .weather-current-card {
-  background:
-    linear-gradient(180deg, var(--hero-card-start), var(--hero-card-end)),
-    radial-gradient(
-      circle at top right,
-      color-mix(in srgb, var(--surface-inverse) 12%, transparent),
-      transparent 24%
-    );
-  color: var(--surface-inverse);
+  /* Featured forecast: forest panel + light type in light and dark (never p-surface-0). */
+  background: linear-gradient(180deg, var(--hero-card-start), var(--hero-card-end));
+  color: var(--hero-text);
   box-shadow: var(--shadow-strong);
+}
+
+.weather-current-card :where(.p-card, .p-card-body, .p-card-content, .p-card-header, .p-card-footer) {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  box-shadow: none;
 }
 
 .weather-current-card :where(.p-card-content) {
@@ -127,22 +131,23 @@
 }
 
 .weather-current-card .meta-label,
+.weather-current-card h2,
 .weather-current-card h3,
 .weather-current-card .weather-temperature,
 .weather-current-card .weather-detail,
+.weather-current-card .weather-current-updated,
 .weather-current-card dt,
 .weather-current-card dd {
-  color: var(--surface-inverse);
+  color: var(--hero-text);
+}
+
+.weather-current-card .weather-detail,
+.weather-current-card .weather-current-updated {
+  color: color-mix(in srgb, var(--hero-text) 88%, transparent);
 }
 
 .weather-current-card.is-night {
-  background:
-    linear-gradient(180deg, var(--hero-card-night-start), var(--hero-card-night-end)),
-    radial-gradient(
-      circle at top right,
-      color-mix(in srgb, var(--p-primary-200) 14%, transparent),
-      transparent 28%
-    );
+  background: linear-gradient(180deg, var(--hero-card-night-start), var(--hero-card-night-end));
 }
 
 .weather-current-topline {
@@ -174,7 +179,8 @@
   min-width: 12rem;
   padding: 0.85rem 0.95rem;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--surface-inverse) 10%, transparent);
+  background: color-mix(in srgb, var(--hero-text) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hero-text) 18%, transparent);
 }
 
 .weather-metrics dt,
@@ -804,6 +810,17 @@
 
 .weather-current-footer {
   margin-top: 0.35rem;
+}
+
+.weather-current-card .weather-action.is-link {
+  background: color-mix(in srgb, var(--hero-text) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hero-text) 22%, transparent);
+  color: var(--hero-text);
+}
+
+.weather-current-card .weather-action.is-link:hover {
+  background: color-mix(in srgb, var(--hero-text) 18%, transparent);
+  color: var(--hero-text);
 }
 
 .weather-action--secondary {

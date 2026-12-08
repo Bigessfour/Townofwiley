@@ -35,6 +35,9 @@ const textPairs = [
   ['dark header text on header bg', '#fafafa', '#18181b'],
   ['dark header text on scrolled bg', '#fafafa', '#09090b'],
   ['hero status tint on forest-950', '#d4d4d8', '#161514'],
+  ['weather current text on forest-800', '#ffffff', '#353330'],
+  ['weather current text on forest-950', '#ffffff', '#161514'],
+  ['weather detail tint on forest-950', '#e0e0e0', '#161514'],
 ] as const;
 
 const boundaryPairs = [
