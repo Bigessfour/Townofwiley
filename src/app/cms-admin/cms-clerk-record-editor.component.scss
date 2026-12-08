@@ -324,6 +324,12 @@
   width: 100%;
 }
 
+.cms-record-editor__verify-link {
+  display: inline-flex;
+  margin-top: var(--space-sm);
+  text-decoration: none;
+}
+
 .cms-record-field--date .cms-record-date-input {
   width: 100%;
   max-width: 24rem;

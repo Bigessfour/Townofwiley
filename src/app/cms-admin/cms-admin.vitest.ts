@@ -46,5 +46,12 @@ describe('CmsAdmin', () => {
 
     const recent = template('cms-recent-changes.component.html');
     expect(recent).toContain('href="/admin/login"');
+
+    // Post-save verify must be a real anchor — window.open after await is popup-blocked.
+    const editor = template('cms-clerk-record-editor.component.html');
+    expect(editor).toContain('data-testid="cms-verify-live-site"');
+    expect(editor).toContain('[href]="href"');
+    expect(editor).toContain('target="_blank"');
+    expect(editor).not.toContain('verifyOnLiveSite()');
   });
 });

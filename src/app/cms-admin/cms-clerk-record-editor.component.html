@@ -503,14 +503,21 @@
       <p-message
         severity="success"
         class="cms-record-editor__message">{{ submitResult()! }}</p-message>
-      <p-button
-        type="button"
-        severity="secondary"
-        [outlined]="true"
-        label="See on live website (public view refreshed)"
-        (onClick)="verifyOnLiveSite()"
-        data-testid="cms-verify-live-site"
-      />
+      @if (verifyLiveSiteHref(); as href) {
+        <a
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          class="cms-record-editor__verify-link"
+          [href]="href"
+          target="_blank"
+          rel="noreferrer noopener"
+          data-testid="cms-verify-live-site"
+          (click)="primeLiveSiteCache()"
+        >
+          See on live website (public view refreshed)
+        </a>
+      }
     }
     @if (submitError()) {
       <p-message severity="error" class="cms-record-editor__message">{{ submitError()! }}</p-message>

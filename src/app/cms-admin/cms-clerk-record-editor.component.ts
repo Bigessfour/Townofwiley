@@ -933,14 +933,20 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     });
   }
 
-  protected async verifyOnLiveSite(): Promise<void> {
+  /**
+   * Href for the post-save verify control. Must stay a real `<a target="_blank">` (not
+   * `window.open` after `await`) so popup blockers do not swallow the click.
+   */
+  protected readonly verifyLiveSiteHref = computed(() => {
     const active = this.task();
     if (!active?.previewPath) {
-      return;
+      return null;
     }
-    // Use documented forceLiveRefresh to bypass public cache (as done on save and in hub "Refresh from database").
-    await this.cmsStore.forceLiveRefresh();
-    const url = this.liveSiteUrl() ?? `https://townofwiley.gov${active.previewPath}`;
-    window.open(url, '_blank');
+    return this.liveSiteUrl() ?? `https://townofwiley.gov${active.previewPath}`;
+  });
+
+  /** Best-effort public cache refresh; must not delay navigation of the verify link. */
+  protected primeLiveSiteCache(): void {
+    void this.cmsStore.forceLiveRefresh();
   }
 }
