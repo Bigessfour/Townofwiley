@@ -23,7 +23,25 @@ interface ListSiteSettingsResult {
   } | null;
 }
 
-const SITE_SETTINGS_FIELDS = CMS_MODEL_LIST_FIELDS['SiteSettings'].join('\n');
+const SITE_SETTINGS_OPTIONAL_FIELDS = new Set(['metaDescription']);
+
+function siteSettingsFieldSelection(includeOptional: boolean): string {
+  return CMS_MODEL_LIST_FIELDS['SiteSettings']
+    .filter((field) => includeOptional || !SITE_SETTINGS_OPTIONAL_FIELDS.has(field))
+    .join('\n');
+}
+
+function listSiteSettingsQuery(includeOptional: boolean): string {
+  return /* GraphQL */ `
+  query ListSiteSettingsForAdmin($limit: Int) {
+    listSiteSettings(limit: $limit) {
+      items {
+        ${siteSettingsFieldSelection(includeOptional)}
+      }
+    }
+  }
+`;
+}
 
 const CREATE_SITE_SETTINGS_MUTATION = /* GraphQL */ `
   mutation CreateSiteSettings($input: CreateSiteSettingsInput!) {
@@ -43,16 +61,6 @@ const UPDATE_SITE_SETTINGS_MUTATION = /* GraphQL */ `
   }
 `;
 
-const LIST_SITE_SETTINGS_QUERY = /* GraphQL */ `
-  query ListSiteSettingsForAdmin($limit: Int) {
-    listSiteSettings(limit: $limit) {
-      items {
-        ${SITE_SETTINGS_FIELDS}
-      }
-    }
-  }
-`;
-
 const client = generateClient();
 
 export interface SiteSettingsInput {
@@ -63,6 +71,7 @@ export interface SiteSettingsInput {
   phone?: string;
   email?: string;
   pageTitle?: string;
+  metaDescription?: string;
   heroEyebrow?: string;
   heroStatus?: string;
   heroTitle?: string;
@@ -83,75 +92,97 @@ export class CmsSiteSettingsAdminService {
 
   async listSiteSettings(limit = 1): Promise<Record<string, unknown>[]> {
     await requireAuthenticatedAdmin(this.staffAuth);
-    const response = (await client.graphql({
-      query: LIST_SITE_SETTINGS_QUERY,
-      variables: { limit },
-      authMode: 'userPool',
-    })) as GraphQLResult<ListSiteSettingsResult>;
+    const run = async (includeOptional: boolean) => {
+      const response = (await client.graphql({
+        query: listSiteSettingsQuery(includeOptional),
+        variables: { limit },
+        authMode: 'userPool',
+      })) as GraphQLResult<ListSiteSettingsResult>;
 
-    if (response.errors?.length) {
-      throw new Error(
-        response.errors
-          .map((error: { message?: string | null }) => error.message?.trim())
-          .filter((message: string | undefined): message is string => Boolean(message))
-          .join(' '),
+      if (response.errors?.length) {
+        throw new Error(
+          response.errors
+            .map((error: { message?: string | null }) => error.message?.trim())
+            .filter((message: string | undefined): message is string => Boolean(message))
+            .join(' '),
+        );
+      }
+
+      return (response.data?.listSiteSettings?.items ?? []).filter(
+        (item): item is SiteSettingsRecord =>
+          item != null && typeof item === 'object' && typeof item.id === 'string',
       );
-    }
+    };
 
-    return (response.data?.listSiteSettings?.items ?? []).filter(
-      (item): item is SiteSettingsRecord =>
-        item != null && typeof item === 'object' && typeof item.id === 'string',
-    );
+    try {
+      return await run(true);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/unknown field|cannot query field|metaDescription/i.test(message)) {
+        return await run(false);
+      }
+      throw error;
+    }
   }
 
   async createSiteSettings(input: SiteSettingsInput): Promise<string> {
     await requireAuthenticatedAdmin(this.staffAuth);
-    const response = (await client.graphql({
-      query: CREATE_SITE_SETTINGS_MUTATION,
-      variables: { input },
-      authMode: 'userPool',
-    })) as GraphQLResult<CreateSiteSettingsResult>;
-
-    if (response.errors?.length) {
-      throw new Error(
-        response.errors
-          .map((error: { message?: string | null }) => error.message?.trim())
-          .filter((message: string | undefined): message is string => Boolean(message))
-          .join(' '),
-      );
-    }
-
-    const id = response.data?.createSiteSettings?.id;
-    if (!id) {
-      throw new Error('SiteSettings record was not created.');
-    }
-
-    return id;
+    return this.mutateSiteSettings('create', input);
   }
 
   async updateSiteSettings(input: SiteSettingsInput & { id: string }): Promise<string> {
     await requireAuthenticatedAdmin(this.staffAuth);
-    const response = (await client.graphql({
-      query: UPDATE_SITE_SETTINGS_MUTATION,
-      variables: { input },
-      authMode: 'userPool',
-    })) as GraphQLResult<UpdateSiteSettingsResult>;
+    return this.mutateSiteSettings('update', input);
+  }
 
-    if (response.errors?.length) {
-      throw new Error(
-        response.errors
-          .map((error: { message?: string | null }) => error.message?.trim())
-          .filter((message: string | undefined): message is string => Boolean(message))
-          .join(' '),
-      );
+  private async mutateSiteSettings(
+    mode: 'create' | 'update',
+    input: SiteSettingsInput,
+  ): Promise<string> {
+    const query = mode === 'create' ? CREATE_SITE_SETTINGS_MUTATION : UPDATE_SITE_SETTINGS_MUTATION;
+    const run = async (payload: SiteSettingsInput) => {
+      const response = (await client.graphql({
+        query,
+        variables: { input: payload },
+        authMode: 'userPool',
+      })) as GraphQLResult<CreateSiteSettingsResult & UpdateSiteSettingsResult>;
+
+      if (response.errors?.length) {
+        throw new Error(
+          response.errors
+            .map((error: { message?: string | null }) => error.message?.trim())
+            .filter((message: string | undefined): message is string => Boolean(message))
+            .join(' '),
+        );
+      }
+
+      const id =
+        mode === 'create'
+          ? response.data?.createSiteSettings?.id
+          : response.data?.updateSiteSettings?.id;
+      if (!id) {
+        throw new Error(
+          mode === 'create'
+            ? 'SiteSettings record was not created.'
+            : 'SiteSettings record was not updated.',
+        );
+      }
+      return id;
+    };
+
+    try {
+      return await run(input);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (
+        input.metaDescription != null &&
+        /unknown field|metaDescription|Validation error/i.test(message)
+      ) {
+        const { metaDescription: _omit, ...withoutMeta } = input;
+        return await run(withoutMeta);
+      }
+      throw error;
     }
-
-    const id = response.data?.updateSiteSettings?.id;
-    if (!id) {
-      throw new Error('SiteSettings record was not updated.');
-    }
-
-    return id;
   }
 
   async saveSiteSettings(input: SiteSettingsInput): Promise<string> {

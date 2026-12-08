@@ -28,21 +28,19 @@ describe('buildHomepageMeetings', () => {
     expect(rows[0]?.eventId).toBe('evt-1');
   });
 
-  it('strips notices-seed navigation when the homepage already shows enough notices', () => {
+  it('returns an empty list when there are no live CMS events (no hardcoded seed fallback)', () => {
     const noticesSeed = APP_COPY.en.meetings.find((row) => row.href === '/news');
     expect(noticesSeed).toBeTruthy();
 
     const rows = buildHomepageMeetings([], [noticesSeed!], APP_COPY.en, 'en-US', {}, false);
-    expect(rows[0]?.href).toBeUndefined();
-    expect(rows[0]?.cta).toBeUndefined();
-    expect(rows[0]?.agendaButtonLabel).toBe(APP_COPY.en.meetingsDocumentsHubButtonLabel);
+    expect(rows).toEqual([]);
   });
 
-  it('keeps notices-seed navigation when extra notices exist', () => {
+  it('still returns empty when extra notices exist but no live events', () => {
     const noticesSeed = APP_COPY.en.meetings.find((row) => row.href === '/news');
     expect(noticesSeed).toBeTruthy();
 
     const rows = buildHomepageMeetings([], [noticesSeed!], APP_COPY.en, 'en-US', {}, true);
-    expect(rows[0]?.href).toBe('/news');
+    expect(rows).toEqual([]);
   });
 });

@@ -18,6 +18,7 @@ import { LocalizedCmsContentStore } from '../site-cms-content';
 import { SiteLanguageService } from '../site-language';
 import { ThisWeekInWileyComponent } from '../this-week-in-wiley/this-week-in-wiley.component';
 import { LocalizedWeatherPanel } from '../weather-panel/localized-weather-panel';
+import { CmsNoticeHtmlPipe } from '../cms-notice-html.pipe';
 import { buildHomepageMeetings } from './build-homepage-meetings';
 
 @Component({
@@ -31,6 +32,7 @@ import { buildHomepageMeetings } from './build-homepage-meetings';
     TimelineModule,
     ThisWeekInWileyComponent,
     LocalizedWeatherPanel,
+    CmsNoticeHtmlPipe,
   ],
   templateUrl: './homepage-landing.component.html',
   styleUrl: './homepage-landing.component.scss',
@@ -60,7 +62,10 @@ export class HomepageLandingComponent {
     return applyAppCopySiteCopyOverrides(base, (key) => this.cmsStore.getSiteCopy(key), lang);
   });
 
-  protected readonly topTasks = computed(() => this.appCopy().topTasks);
+  protected readonly topTasks = computed(() => {
+    const fromCms = this.cmsStore.homepageTasks();
+    return fromCms.length > 0 ? fromCms : this.appCopy().topTasks;
+  });
   protected readonly topTasksKicker = computed(() => this.appCopy().topTasksKicker);
   protected readonly topTasksHeading = computed(() => this.appCopy().topTasksHeading);
 

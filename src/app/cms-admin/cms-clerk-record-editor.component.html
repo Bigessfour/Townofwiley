@@ -198,6 +198,25 @@
               <span class="cms-record-field__help">{{ field.help }}</span>
             }
           </label>
+        } @else if (field.type === 'richtext') {
+          <label class="cms-record-field cms-record-field--richtext" [for]="fieldInputId(field.name)">
+            <span
+              >{{ field.label }}
+              @if (field.required) {
+                *
+              }
+            </span>
+            <p-editor
+              [attr.id]="fieldInputId(field.name)"
+              [ngModel]="fieldValue(field)"
+              (ngModelChange)="updateField(field.name, $event)"
+              [ngModelOptions]="{ standalone: true }"
+              [style]="{ height: '16rem' }"
+            />
+            @if (field.help) {
+              <span class="cms-record-field__help">{{ field.help }}</span>
+            }
+          </label>
         } @else if (field.type === 'number') {
           <label class="cms-record-field" [for]="fieldInputId(field.name)">
             <span
@@ -515,7 +534,7 @@
           data-testid="cms-verify-live-site"
           (click)="primeLiveSiteCache()"
         >
-          See on live website (public view refreshed)
+          See on live website
         </a>
       }
     }

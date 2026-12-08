@@ -264,6 +264,11 @@ export interface AppCopy {
   searchActionLabel: string;
   searchNote: string;
   searchEmptyState: string;
+  thisWeekKicker: string;
+  thisWeekHeading: string;
+  thisWeekComingUpHeading: string;
+  thisWeekEmpty: string;
+  thisWeekViewCalendar: string;
   mobileOnlinePaymentsLabel: string;
   mobileIssueLabel: string;
   mobileRecordsLabel: string;

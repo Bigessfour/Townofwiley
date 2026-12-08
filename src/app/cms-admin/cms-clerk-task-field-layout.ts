@@ -15,6 +15,19 @@ const CLERK_TASK_FIELD_LAYOUT: Partial<
     attachmentKey: { group: 'Type & attachments' },
     priority: { group: 'Advanced', optional: true },
     imageUrl: { group: 'Advanced', optional: true },
+    publishStatus: { group: 'Publish on website' },
+    publishAt: { group: 'Publish on website', optional: true },
+    active: { group: 'Publish on website' },
+  },
+  'homepage-tasks': {
+    titleEn: { group: 'Card text', previewHint: 'Homepage How do I… cards' },
+    titleEs: { group: 'Card text', optional: true },
+    descriptionEn: { group: 'Card text' },
+    descriptionEs: { group: 'Card text', optional: true },
+    noteEn: { group: 'Card text', optional: true },
+    noteEs: { group: 'Card text', optional: true },
+    href: { group: 'Link' },
+    displayOrder: { group: 'Advanced', optional: true },
     active: { group: 'Publish on website' },
   },
   'add-meeting': {
@@ -28,6 +41,11 @@ const CLERK_TASK_FIELD_LAYOUT: Partial<
   homepage: {
     townName: { group: 'Site title', previewHint: 'Browser tab and site name' },
     pageTitle: { group: 'Site title', optional: true },
+    metaDescription: {
+      group: 'Site title',
+      optional: true,
+      previewHint: 'Search engines / browser meta description',
+    },
     heroImageUrl: { group: 'Large homepage photo', previewHint: 'Top of townofwiley.gov' },
     heroTitle: { group: 'Large homepage photo' },
     heroMessage: { group: 'Large homepage photo' },

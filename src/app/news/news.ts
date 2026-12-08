@@ -20,6 +20,7 @@ import {
   type CmsNoticeExternalKind,
 } from '../cms-notice-link';
 import { classifyCmsNoticeImageUrl, hideBrokenNoticeThumbnail } from '../cms-notice-media';
+import { CmsNoticeHtmlPipe } from '../cms-notice-html.pipe';
 import { DocumentUploadService } from '../document-upload.service';
 import { CmsNotice, LocalizedCmsContentStore } from '../site-cms-content';
 import { SiteLanguage, SiteLanguageService } from '../site-language';
@@ -128,7 +129,7 @@ const FALLBACK_REGIONAL_LINKS: ExternalLink[] = [
 
 @Component({
   selector: 'app-news',
-  imports: [NgOptimizedImage, ButtonModule, CardModule, SkeletonModule],
+  imports: [NgOptimizedImage, ButtonModule, CardModule, SkeletonModule, CmsNoticeHtmlPipe],
   templateUrl: './news.html',
   styleUrl: './news.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

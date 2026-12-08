@@ -14,6 +14,7 @@ import type { ClerkUploadFieldValue } from './cms-clerk-upload-field';
 export type ClerkFormFieldType =
   | 'text'
   | 'textarea'
+  | 'richtext'
   | 'checkbox'
   | 'number'
   | 'date'
@@ -57,8 +58,9 @@ export const CLERK_TASK_FORM_FIELDS: Record<ClerkCmsTaskId, ClerkFormFieldDefini
     {
       name: 'detail',
       label: 'Notice message (body text residents read)',
-      type: 'textarea',
+      type: 'richtext',
       required: true,
+      help: 'Use bold, lists, and links. Keep it short — this is not a full page builder.',
     },
     {
       name: 'date',
@@ -95,6 +97,22 @@ export const CLERK_TASK_FORM_FIELDS: Record<ClerkCmsTaskId, ClerkFormFieldDefini
       name: 'imageUrl',
       label: 'Optional photo or web page (https://)',
       help: 'Paste a photo (.png, .jpg, .webp) to show on the card, or a webpage such as an ArcGIS StoryMap. Webpages open in a new tab — they are not shown as pictures.',
+    },
+    {
+      name: 'publishStatus',
+      label: 'Publish status',
+      type: 'select',
+      options: [
+        { value: 'published', label: 'Published (visible when Show on website is on)' },
+        { value: 'draft', label: 'Draft (hidden from public site)' },
+      ],
+      help: 'Draft stays off the public site even if Show on website is checked. Requires AppSync schema with publishStatus.',
+    },
+    {
+      name: 'publishAt',
+      label: 'Publish after (optional)',
+      type: 'datetime',
+      help: 'When set, the notice appears only after this date/time. Leave blank to publish immediately.',
     },
     { name: 'active', label: 'Show on website', type: 'checkbox' },
   ],
@@ -186,6 +204,39 @@ export const CLERK_TASK_FORM_FIELDS: Record<ClerkCmsTaskId, ClerkFormFieldDefini
       name: 'pageTitle',
       label: 'Browser tab title for homepage',
     },
+    {
+      name: 'metaDescription',
+      label: 'Search engine description (meta)',
+      type: 'textarea',
+      help: 'Optional. Until AppSync has metaDescription, prefer SiteCopy key siteMetaDescription under Change menu labels.',
+    },
+  ],
+  'homepage-tasks': [
+    { name: 'titleEn', label: 'Title (English)', required: true },
+    { name: 'titleEs', label: 'Title (Spanish)', help: 'Optional — English used if blank.' },
+    {
+      name: 'descriptionEn',
+      label: 'Description (English)',
+      type: 'textarea',
+      required: true,
+    },
+    {
+      name: 'descriptionEs',
+      label: 'Description (Spanish)',
+      type: 'textarea',
+      help: 'Optional — English used if blank.',
+    },
+    { name: 'noteEn', label: 'Small note (English)' },
+    { name: 'noteEs', label: 'Small note (Spanish)' },
+    {
+      name: 'href',
+      label: 'Link path',
+      required: true,
+      placeholder: '/meetings or /services#issue-report',
+      help: 'Internal path starting with /',
+    },
+    { name: 'displayOrder', label: 'Sort order (number)', type: 'number' },
+    { name: 'active', label: 'Show on website', type: 'checkbox' },
   ],
   'emergency-banner': [
     {
@@ -371,6 +422,10 @@ export function defaultDynamicFormValues(
     }
     if (options?.taskId === 'post-notice' && field.name === 'date') {
       values[field.name] = todayDateInputValue();
+      continue;
+    }
+    if (options?.taskId === 'post-notice' && field.name === 'publishStatus') {
+      values[field.name] = 'published';
       continue;
     }
     if (field.name === 'groupId') {

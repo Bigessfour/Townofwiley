@@ -11,6 +11,8 @@ export const CMS_MODEL_LIST_FIELDS: Record<string, readonly string[]> = {
     'priority',
     'imageUrl',
     'active',
+    'publishStatus',
+    'publishAt',
   ],
   Event: ['id', 'title', 'start', 'end', 'location', 'description', 'active'],
   SiteSettings: [
@@ -21,6 +23,7 @@ export const CMS_MODEL_LIST_FIELDS: Record<string, readonly string[]> = {
     'phone',
     'email',
     'pageTitle',
+    'metaDescription',
     'heroEyebrow',
     'heroStatus',
     'heroTitle',
@@ -31,6 +34,18 @@ export const CMS_MODEL_LIST_FIELDS: Record<string, readonly string[]> = {
     'welcomeHeading',
     'welcomeBody',
     'welcomeCaption',
+  ],
+  HomepageTask: [
+    'id',
+    'titleEn',
+    'titleEs',
+    'descriptionEn',
+    'descriptionEs',
+    'noteEn',
+    'noteEs',
+    'href',
+    'displayOrder',
+    'active',
   ],
   AlertBanner: ['id', 'enabled', 'label', 'title', 'detail', 'linkLabel', 'linkHref'],
   PublicDocument: [
@@ -79,6 +94,7 @@ const LIST_QUERY_FIELD: Record<string, string> = {
   Business: 'listBusinesses',
   ExternalNewsLink: 'listExternalNewsLinks',
   SiteCopy: 'listSiteCopies',
+  HomepageTask: 'listHomepageTasks',
 };
 
 const CREATE_MUTATION_FIELD: Record<string, string> = {
@@ -92,6 +108,7 @@ const CREATE_MUTATION_FIELD: Record<string, string> = {
   Business: 'createBusiness',
   ExternalNewsLink: 'createExternalNewsLink',
   SiteCopy: 'createSiteCopy',
+  HomepageTask: 'createHomepageTask',
 };
 
 const UPDATE_MUTATION_FIELD: Record<string, string> = {
@@ -105,6 +122,7 @@ const UPDATE_MUTATION_FIELD: Record<string, string> = {
   Business: 'updateBusiness',
   ExternalNewsLink: 'updateExternalNewsLink',
   SiteCopy: 'updateSiteCopy',
+  HomepageTask: 'updateHomepageTask',
 };
 
 const DELETE_MUTATION_FIELD: Record<string, string> = {
@@ -118,6 +136,7 @@ const DELETE_MUTATION_FIELD: Record<string, string> = {
   Business: 'deleteBusiness',
   ExternalNewsLink: 'deleteExternalNewsLink',
   SiteCopy: 'deleteSiteCopy',
+  HomepageTask: 'deleteHomepageTask',
 };
 
 export function cmsListQueryField(model: string): string {
@@ -181,6 +200,8 @@ export function cmsRecordSummaryLabel(model: string, record: Record<string, unkn
       return String(record['name'] ?? record['id'] ?? 'Business');
     case 'SiteCopy':
       return String(record['key'] ?? record['id'] ?? 'Copy key');
+    case 'HomepageTask':
+      return String(record['titleEn'] ?? record['id'] ?? 'Homepage task');
     case 'SiteSettings':
       return String(record['townName'] ?? 'Site settings');
     default:

@@ -105,6 +105,9 @@ const TASK_LIVE_LINK_MAP: Readonly<Record<ClerkCmsTaskId, TaskLiveLinkEntry>> = 
   'manage-community-calendar': {
     hubFragment: 'community',
   },
+  'homepage-tasks': {
+    hubFragment: 'top-tasks',
+  },
 };
 
 /**
