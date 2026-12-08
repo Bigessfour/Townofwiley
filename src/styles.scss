@@ -49,10 +49,11 @@
   --alert-banner-start: var(--wiley-alert-urgent-start);
   --alert-banner-end: var(--wiley-alert-urgent-end);
   --alert-banner-shadow: color-mix(in srgb, var(--p-red-900) 22%, transparent);
-  --hero-card-start: color-mix(in srgb, var(--p-primary-800) 92%, var(--p-surface-0));
-  --hero-card-end: color-mix(in srgb, var(--p-primary-900) 92%, var(--p-surface-0));
-  --hero-card-night-start: color-mix(in srgb, var(--p-primary-950) 92%, var(--p-surface-0));
-  --hero-card-night-end: color-mix(in srgb, var(--p-primary-900) 92%, var(--p-surface-0));
+  /* Forest featured cards stay dark in both themes; text uses --hero-text (always white). */
+  --hero-card-start: var(--wiley-forest-800);
+  --hero-card-end: var(--wiley-forest-950);
+  --hero-card-night-start: var(--wiley-forest-950);
+  --hero-card-night-end: var(--wiley-forest-900);
   --success-surface: color-mix(in srgb, var(--p-green-100) 82%, transparent);
   --success-text: color-mix(in srgb, var(--p-green-900) 88%, var(--ink-900));
   --surface-shadow-soft: var(--shadow-subtle);
