@@ -21,6 +21,7 @@ import {
   LocalizedWeatherPanel,
   type HomepageWeatherAlert,
 } from './weather-panel/localized-weather-panel';
+import { WeatherProxyShareService } from './weather-panel/weather-proxy-share';
 import { WILEY_THEME_PRESET } from './wiley-theme-preset';
 
 interface TestRuntimeConfig {
@@ -118,6 +119,7 @@ describe('App', () => {
     }).compileComponents();
 
     httpTesting = TestBed.inject(HttpTestingController);
+    TestBed.inject(WeatherProxyShareService).clear();
 
     // Route all weather calls through the local proxy by default so tests get
     // a single, synchronous HTTP exchange instead of the multi-step NWS chain.
@@ -135,6 +137,7 @@ describe('App', () => {
 
   afterEach(() => {
     flushPendingWeatherRequests();
+    TestBed.inject(WeatherProxyShareService).clear();
     delete runtimeWindow.__TOW_RUNTIME_CONFIG__;
     delete runtimeWindow.__TOW_RUNTIME_CONFIG_OVERRIDE__;
     clearCmsCache();
@@ -630,7 +633,7 @@ describe('App', () => {
       alerts: [],
     });
 
-    fixture.detectChanges();
+    await Promise.resolve();
     await Promise.resolve();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -742,13 +745,14 @@ describe('App', () => {
       ],
     };
 
-    for (const req of httpTesting.match('/api/weather/nws')) {
-      req.flush(proxyPayload);
-    }
+    const proxyRequest = await waitForRequest('/api/weather/nws');
+    proxyRequest.flush(proxyPayload);
+    await Promise.resolve();
     await Promise.resolve();
 
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.site-alert--nws .site-alert-headline')?.textContent).toContain(

@@ -30,4 +30,15 @@ describe('WeatherProxyShareService', () => {
 
     expect(loader).toHaveBeenCalledTimes(1);
   });
+
+  it('clear drops cache so the next load hits the loader again', async () => {
+    const service = new WeatherProxyShareService();
+    const loader = vi.fn(async () => ({ ok: true }));
+
+    await service.load('https://weather.example/proxy', loader);
+    service.clear();
+    await service.load('https://weather.example/proxy', loader);
+
+    expect(loader).toHaveBeenCalledTimes(2);
+  });
 });

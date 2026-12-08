@@ -14,7 +14,13 @@ export class WeatherProxyShareService {
   private cache: CacheEntry | null = null;
   private inflight: { endpoint: string; promise: Promise<unknown> } | null = null;
 
-  async load<T>(endpoint: string, loader: () => Promise<T>): Promise<T> {
+  /** Test hook: drop cached/in-flight proxy state between specs. */
+  clear(): void {
+    this.cache = null;
+    this.inflight = null;
+  }
+
+  load<T>(endpoint: string, loader: () => Promise<T>): Promise<T> {
     const trimmed = endpoint.trim();
     const now = Date.now();
 
@@ -23,25 +29,27 @@ export class WeatherProxyShareService {
       this.cache.endpoint === trimmed &&
       now - this.cache.savedAtMs < WeatherProxyShareService.TTL_MS
     ) {
-      return this.cache.payload as T;
+      return Promise.resolve(this.cache.payload as T);
     }
 
     if (this.inflight?.endpoint === trimmed) {
       return this.inflight.promise as Promise<T>;
     }
 
-    const promise = loader()
-      .then((payload) => {
+    let promise!: Promise<T>;
+    promise = (async () => {
+      try {
+        const payload = await loader();
         this.cache = { endpoint: trimmed, payload, savedAtMs: Date.now() };
         return payload;
-      })
-      .finally(() => {
+      } finally {
         if (this.inflight?.promise === promise) {
           this.inflight = null;
         }
-      });
+      }
+    })();
 
     this.inflight = { endpoint: trimmed, promise };
-    return promise as Promise<T>;
+    return promise;
   }
 }
