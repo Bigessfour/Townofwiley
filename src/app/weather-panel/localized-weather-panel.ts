@@ -352,7 +352,8 @@ const WEATHER_COPY: Record<SiteLanguage, WeatherCopy> = {
       'The animated radar image could not be loaded. Try the official NWS radar viewer instead.',
     radarImageOpenNws: 'Open NWS radar for KPUX (Pueblo)',
     solarUnavailable: 'Sunrise, sunset, and daylight times are temporarily unavailable.',
-    aqiUnavailable: 'Air quality data is temporarily unavailable from EPA AirNow.',
+    aqiUnavailable:
+      'Air quality data is not available from the EPA source right now. Check weather.gov or call Town Hall for local conditions.',
     hourlyUnavailable:
       'Hourly forecast data is temporarily unavailable. The seven-day forecast below is still current.',
     compactFullForecast: 'Open full forecast',
@@ -449,7 +450,8 @@ const WEATHER_COPY: Record<SiteLanguage, WeatherCopy> = {
       'No se pudo cargar la imagen animada del radar. Pruebe el visor oficial del NWS.',
     radarImageOpenNws: 'Abrir el radar del NWS para KPUX (Pueblo)',
     solarUnavailable: 'Las horas de amanecer, atardecer y luz del dia no estan disponibles.',
-    aqiUnavailable: 'Los datos de calidad del aire de EPA AirNow no estan disponibles.',
+    aqiUnavailable:
+      'Los datos de calidad del aire no estan disponibles en la fuente de la EPA en este momento. Consulte weather.gov o llame al Ayuntamiento para las condiciones locales.',
     hourlyUnavailable:
       'El pronostico por hora no esta disponible. El pronostico de 7 dias mas abajo sigue actualizado.',
     compactFullForecast: 'Abrir el pronóstico completo',

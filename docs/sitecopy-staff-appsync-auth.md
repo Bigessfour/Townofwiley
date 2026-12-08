@@ -2,42 +2,34 @@
 
 Clerks edit **SiteCopy** on `/admin` → **Edit navigation labels, headings, and Quick Tasks text**. The in-app editor calls `listSiteCopies` with **Cognito userPool** auth (`authMode: 'userPool'`). The public site reads the same model with the **API key** only.
 
-If clerks see **Could not list SiteCopy** (or a staff sign-in message) while other tasks work, production **Gen 1 AppSync** (`j7b2x3sh7rcezekekkxxiak7hi`) likely does not yet expose `listSiteCopies` or **Staff** user-pool CRUD on `SiteCopy`.
+## Live production API (Town account)
 
-## Deploy SiteCopy on Gen 1 (production API)
+**SSOT:** [`infrastructure/gen1-production-bindings.json`](../infrastructure/gen1-production-bindings.json) and live [`https://townofwiley.gov/runtime-config.js`](https://townofwiley.gov/runtime-config.js).
 
-Production CMS data uses **Gen 1 AppSync** — see `src/app/clerk-setup/appsync-console-url.ts` and `infrastructure/gen1-production-bindings.json`. The repo ships an idempotent deploy helper:
+| Field              | Value                                                                            |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Account            | `818904800844` (profile `tow`)                                                   |
+| API name           | `townofwiley-cms`                                                                |
+| API ID             | `okoh3v23ord33kuggsg3p5n4sm`                                                     |
+| GraphQL endpoint   | `https://g6p4g3eyqjhmpctbbvtduj3h7m.appsync-api.us-east-2.amazonaws.com/graphql` |
+| DynamoDB suffix    | `okoh3v23ord33kuggsg3p5n4sm-NONE`                                                |
+| Cognito Staff pool | `us-east-2_bHk9UcenK`                                                            |
 
-```bash
-source scripts/agent-aws-env.sh
-aws sts get-caller-identity   # account 570912405222, profile townofwiley
-python scripts/export-appsync-schema.py   # refresh scripts/gen1-appsync-schema.graphql
-npm run deploy:gen1:sitecopy
-```
+Queries console: [AppSync Queries — okoh3…](https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/okoh3v23ord33kuggsg3p5n4sm/v1/queries)
 
-Dry run (merge schema only, no AWS mutations):
+**Do not** run `npm run deploy:gen1:sitecopy` against legacy API `j7b2x3sh7rcezekekkxxiak7hi` — that API does **not** serve townofwiley.gov. SiteCopy is already on the live `okoh3…` schema.
 
-```bash
-npm run deploy:gen1:sitecopy -- --dry-run
-```
+## Required SDL auth (verified on live `okoh3…`)
 
-The script:
+- Type + `getSiteCopy` / `listSiteCopies`: `@aws_api_key` + `@aws_iam` + `@aws_cognito_user_pools`
+- Mutations (`create` / `update` / `delete` SiteCopy): `@aws_iam` + `@aws_cognito_user_pools` (Staff group via Cognito; not API key)
 
-1. Ensures DynamoDB table `SiteCopy-j7b2x3sh7rcezekekkxxiak7hi-main` and AppSync data source `SiteCopyTable`
-2. Merges `scripts/sitecopy-gen1-schema-block.graphql` into the exported schema
-3. Pushes schema to AppSync and clones resolvers from `ExternalNewsLink`
+Pipeline resolvers exist for list/get/create/update/delete SiteCopy.
 
-Required SDL auth on `SiteCopy` (mirrors other clerk-editable public models):
-
-- `@aws_api_key` + `@aws_iam` + `@aws_cognito_user_pools` on the type and list/get fields
-- Mutations: `@aws_iam` + `@aws_cognito_user_pools` (Staff group via Cognito)
-
-## Verify with Staff JWT
-
-In [Gen 1 AppSync Queries](https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/j7b2x3sh7rcezekekkxxiak7hi/v1/queries), run with a **Staff userPool JWT** (not the API key):
+## Verify with API key (public read)
 
 ```graphql
-query ListSiteCopiesStaff {
+query ListSiteCopiesPublic {
   listSiteCopies(limit: 5) {
     items {
       id
@@ -49,9 +41,21 @@ query ListSiteCopiesStaff {
 }
 ```
 
+Expect wired keys such as `topTasksKicker` and `topTasksHeading` when those rows are seeded.
+
+## Verify with Staff JWT
+
+In the [okoh3 Queries console](https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/okoh3v23ord33kuggsg3p5n4sm/v1/queries), authenticate as a **Staff** Cognito user (userPool JWT), then run the same `listSiteCopies` query and a harmless read of mutations’ schema. Clerk saves on `/admin` use this auth mode.
+
+If clerks see **Could not list SiteCopy** while other tasks work, check Cognito **Staff** group membership and `/admin` session — not a missing model on this API.
+
 ## Verify runtime endpoint
 
-Production `runtime-config.js` must point at the Gen 1 CMS API. After changing `APPSYNC_CMS_*` secrets, redeploy the static site and run `npm run verify:runtime-config-cms`.
+```bash
+source scripts/agent-aws-env.sh   # profile tow → 818904800844
+curl -s https://townofwiley.gov/runtime-config.js | grep -E 'g6p4g3eyqjhmpctbbvtduj3h7m|okoh3'
+npm run verify:runtime-config-cms
+```
 
 ## Repo contract check (no AWS credentials)
 
@@ -61,8 +65,13 @@ npm run verify:staff-cms-editor-models
 
 Ensures every clerk-editable model (including **SiteCopy**) is listed in `infrastructure/cms-inventory.json` with `clerkEditorModel: true` and `staffUserPoolCrud: true`.
 
+## Legacy note
+
+`scripts/deploy-gen1-sitecopy-model.py` and `scripts/export-appsync-schema.py` still default to the retired Amplify Gen 1 API id `j7b2…` / profile `townofwiley` (account `570…`). Keep them for historical recovery only. Live CMS work uses the Town CDK AppSync API above.
+
 ## Related
 
 - [`admin-auth-runbook.md`](./admin-auth-runbook.md) — Cognito Staff group and Hosted UI
 - [`CLERK-CMS-GUIDE.md`](./CLERK-CMS-GUIDE.md) — clerk task troubleshooting
 - [`CMS-MODEL-ROUTE-MATRIX.md`](./CMS-MODEL-ROUTE-MATRIX.md) — SiteCopy routes
+- [`CMS-CAPABILITY-EVALUATION.md`](./CMS-CAPABILITY-EVALUATION.md) — capability status (includes 2026-12-08 live re-verify)

@@ -106,7 +106,7 @@
     }
   ],
   "capabilities": {
-    "appSyncQueriesUrl": "https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/j7b2x3sh7rcezekekkxxiak7hi/v1/queries",
+    "appSyncQueriesUrl": "https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/okoh3v23ord33kuggsg3p5n4sm/v1/queries",
     "publicSiteModels": [
       "SiteSettings",
       "AlertBanner",

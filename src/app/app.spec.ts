@@ -985,6 +985,26 @@ describe('App', () => {
     expect(compiled.querySelector('[data-testid="meeting-documents-archive"]')).not.toBeNull();
   });
 
+  it('should redirect /calendar to meetings', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/calendar');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/meetings');
+  });
+
+  it('should redirect /report to services issue report', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/report');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/services#issue-report');
+  });
+
   it('should fall back to the public NWS feed when the configured proxy fails', async () => {
     window.localStorage.setItem('tow-site-language', 'es');
 

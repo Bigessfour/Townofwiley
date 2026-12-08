@@ -15,6 +15,17 @@
 
     <p-message class="ordinances-scope" severity="info">{{ copy().scopeNote }}</p-message>
 
+    @if (!assistantConfigured()) {
+      <p-message
+        class="ordinances-coming-soon"
+        severity="warn"
+        data-testid="ordinances-coming-soon"
+      >
+        {{ copy().comingSoon }}
+        <a routerLink="/contact">{{ copy().clerkLink }}</a>
+      </p-message>
+    }
+
     <div class="ordinances-layout">
       <div class="ordinances-chat">
         <div class="ordinances-thread" tabindex="0" [attr.aria-label]="copy().conversationLabel">

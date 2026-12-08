@@ -29,6 +29,11 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'calendar',
+    redirectTo: '/meetings',
+    pathMatch: 'full',
+  },
+  {
     path: 'notices',
     canActivate: [noticesToNewsGuard],
     component: HomeRouteShell,
@@ -53,6 +58,11 @@ export const routes: Routes = [
     path: 'services',
     loadComponent: () =>
       import('./resident-services/resident-services').then((m) => m.ResidentServices),
+  },
+  {
+    path: 'report',
+    redirectTo: '/services#issue-report',
+    pathMatch: 'full',
   },
   {
     path: 'records',
