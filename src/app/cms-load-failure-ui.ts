@@ -15,7 +15,8 @@ export function resolveCmsCoreLoadFailureUi(input: {
     return {
       loadState: 'studio',
       contentSource: 'cached',
-      loadError: null,
+      // Staff-visible degraded signal; public banner stays off via hasLoadFailed=false.
+      loadError: 'Showing saved website copy while live content refresh reconnects.',
     };
   }
 

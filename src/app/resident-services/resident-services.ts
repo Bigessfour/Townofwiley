@@ -94,6 +94,7 @@ interface ResidentServicesCopy {
   issueCategories: SelectOption<IssueCategory>[];
   requiredFieldMessage: string;
   invalidEmailMessage: string;
+  invalidPhoneOrEmailMessage: string;
 }
 
 const RESIDENT_SERVICES_COPY: Record<SiteLanguage, ResidentServicesCopy> = {
@@ -159,6 +160,7 @@ const RESIDENT_SERVICES_COPY: Record<SiteLanguage, ResidentServicesCopy> = {
     ],
     requiredFieldMessage: 'This field is required.',
     invalidEmailMessage: 'Enter a valid email address.',
+    invalidPhoneOrEmailMessage: 'Enter a valid email address or a phone number with area code.',
   },
   es: {
     sectionKicker: 'Servicios para residentes',
@@ -223,6 +225,8 @@ const RESIDENT_SERVICES_COPY: Record<SiteLanguage, ResidentServicesCopy> = {
     ],
     requiredFieldMessage: 'Este campo es obligatorio.',
     invalidEmailMessage: 'Ingrese un correo electronico valido.',
+    invalidPhoneOrEmailMessage:
+      'Ingrese un correo electronico valido o un telefono con codigo de area.',
   },
 };
 
@@ -396,8 +400,12 @@ export class ResidentServices {
       return null;
     }
 
-    if (control.hasError('email') || control.hasError('phoneOrEmail')) {
+    if (control.hasError('email')) {
       return this.copy().invalidEmailMessage;
+    }
+
+    if (control.hasError('phoneOrEmail')) {
+      return this.copy().invalidPhoneOrEmailMessage;
     }
 
     if (control.hasError('required')) {

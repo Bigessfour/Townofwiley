@@ -6,6 +6,11 @@ interface CacheEntry {
   savedAtMs: number;
 }
 
+export interface WeatherProxyLoadOptions {
+  /** Skip TTL cache (manual Refresh). Concurrent in-flight GETs still coalesce. */
+  bypassCache?: boolean;
+}
+
 /** Share one in-flight / TTL-cached weather proxy GET across primer + panel. */
 @Injectable({ providedIn: 'root' })
 export class WeatherProxyShareService {
@@ -20,11 +25,16 @@ export class WeatherProxyShareService {
     this.inflight = null;
   }
 
-  load<T>(endpoint: string, loader: () => Promise<T>): Promise<T> {
+  load<T>(
+    endpoint: string,
+    loader: () => Promise<T>,
+    options: WeatherProxyLoadOptions = {},
+  ): Promise<T> {
     const trimmed = endpoint.trim();
     const now = Date.now();
 
     if (
+      !options.bypassCache &&
       this.cache &&
       this.cache.endpoint === trimmed &&
       now - this.cache.savedAtMs < WeatherProxyShareService.TTL_MS

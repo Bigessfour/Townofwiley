@@ -332,20 +332,12 @@
                       formControlName="query"
                       [placeholder]="appCopy().searchPlaceholder"
                       [attr.aria-label]="appCopy().searchLabel"
-                      [attr.role]="megaSiteSearchCombobox().role"
-                      [attr.aria-autocomplete]="megaSiteSearchCombobox()['aria-autocomplete']"
-                      [attr.aria-haspopup]="megaSiteSearchCombobox()['aria-haspopup']"
-                      [attr.aria-expanded]="megaSiteSearchCombobox()['aria-expanded']"
-                      [attr.aria-controls]="megaSiteSearchCombobox()['aria-controls']"
                       autocomplete="off"
                     />
                   </div>
                   @if (siteSearchResultsOpen()) {
                     <div
-                      id="mega-site-search-listbox"
                       class="header-search-results search-results grid gap-2"
-                      role="listbox"
-                      [attr.aria-label]="appCopy().searchLabel"
                       aria-live="polite"
                     >
                       <ng-container *ngTemplateOutlet="siteSearchHits" />
@@ -429,20 +421,12 @@
               formControlName="query"
               [placeholder]="appCopy().searchPlaceholder"
               [attr.aria-label]="appCopy().searchLabel"
-              [attr.role]="mobileSiteSearchCombobox().role"
-              [attr.aria-autocomplete]="mobileSiteSearchCombobox()['aria-autocomplete']"
-              [attr.aria-haspopup]="mobileSiteSearchCombobox()['aria-haspopup']"
-              [attr.aria-expanded]="mobileSiteSearchCombobox()['aria-expanded']"
-              [attr.aria-controls]="mobileSiteSearchCombobox()['aria-controls']"
               autocomplete="off"
             />
           </div>
           @if (siteSearchResultsOpen()) {
             <div
-              id="mobile-site-search-listbox"
               class="header-search-results header-search-results--stacked search-results grid gap-2"
-              role="listbox"
-              [attr.aria-label]="appCopy().searchLabel"
               aria-live="polite"
             >
               <ng-container *ngTemplateOutlet="siteSearchHits" />
@@ -726,8 +710,6 @@
         @if (resultLink.isInternal) {
           <a
             class="search-result flex flex-col gap-1 rounded-wiley-lg border border-wiley-cream-100 bg-wiley-cream-0 p-3 no-underline"
-            role="option"
-            aria-selected="false"
             [routerLink]="resultLink.path"
             [fragment]="resultLink.fragment"
             (click)="closeMobileMenu()"
@@ -738,8 +720,6 @@
         } @else {
           <a
             class="search-result flex flex-col gap-1 rounded-wiley-lg border border-wiley-cream-100 bg-wiley-cream-0 p-3 no-underline"
-            role="option"
-            aria-selected="false"
             [attr.href]="resultLink.href"
             (click)="closeMobileMenu()"
           >

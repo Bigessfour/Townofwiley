@@ -41,4 +41,14 @@ describe('WeatherProxyShareService', () => {
 
     expect(loader).toHaveBeenCalledTimes(2);
   });
+
+  it('bypassCache forces a new GET even while the TTL is warm', async () => {
+    const service = new WeatherProxyShareService();
+    const loader = vi.fn(async () => ({ ok: true }));
+
+    await service.load('https://weather.example/proxy', loader);
+    await service.load('https://weather.example/proxy', loader, { bypassCache: true });
+
+    expect(loader).toHaveBeenCalledTimes(2);
+  });
 });

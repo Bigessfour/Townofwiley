@@ -28,13 +28,12 @@
 
     <div class="ordinances-layout">
       <div class="ordinances-chat">
-        <div class="ordinances-thread">
-          <div
-            class="ordinances-messages"
-            role="log"
-            aria-live="polite"
-            [attr.aria-label]="copy().conversationLabel"
-          >
+        <div
+          class="ordinances-thread"
+          tabindex="0"
+          [attr.aria-label]="copy().conversationLabel"
+        >
+          <div class="ordinances-messages" role="log" aria-live="polite">
             <article class="ordinance-message ordinance-message--assistant">
               <p class="ordinance-message__role">{{ copy().assistant }}</p>
               <p class="ordinance-message__body">{{ copy().welcome }}</p>

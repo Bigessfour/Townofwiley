@@ -5,7 +5,7 @@ import {
 } from './cms-load-failure-ui';
 
 describe('resolveCmsCoreLoadFailureUi', () => {
-  it('treats a successful cached fallback as healthy (no public failure banner)', () => {
+  it('keeps studio+cached for residents but leaves a soft staff loadError', () => {
     expect(
       resolveCmsCoreLoadFailureUi({
         usedCachedSnapshot: true,
@@ -14,7 +14,7 @@ describe('resolveCmsCoreLoadFailureUi', () => {
     ).toEqual({
       loadState: 'studio',
       contentSource: 'cached',
-      loadError: null,
+      loadError: 'Showing saved website copy while live content refresh reconnects.',
     });
   });
 

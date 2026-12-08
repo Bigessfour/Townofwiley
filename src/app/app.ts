@@ -82,8 +82,6 @@ import { buildSearchKeywords } from './site-search/build-search-keywords';
 import { dedupeSearchItems } from './site-search/dedupe-search-items';
 import { planSiteSearchSubmit } from './site-search/plan-site-search-submit';
 import { scoreSearchItem } from './site-search/score-search-item';
-import { buildSiteSearchComboboxAttrs } from './site-search/site-search-combobox';
-
 @Component({
   selector: 'app-root',
   imports: [
@@ -627,18 +625,6 @@ export class App {
   );
   protected readonly siteSearchResultsOpen = computed(
     () => this.hasSearchQuery() && !this.isSearchPending(),
-  );
-  protected readonly megaSiteSearchCombobox = computed(() =>
-    buildSiteSearchComboboxAttrs({
-      listboxId: 'mega-site-search-listbox',
-      expanded: this.siteSearchResultsOpen(),
-    }),
-  );
-  protected readonly mobileSiteSearchCombobox = computed(() =>
-    buildSiteSearchComboboxAttrs({
-      listboxId: 'mobile-site-search-listbox',
-      expanded: this.siteSearchResultsOpen(),
-    }),
   );
   private readonly searchTerms = computed(() =>
     this.normalizedSearchQuery().split(/\s+/).filter(Boolean),

@@ -862,7 +862,7 @@ export class LocalizedWeatherPanel {
 
     try {
       if (this.weatherConfig.apiEndpoint) {
-        await this.loadWeatherFromProxy();
+        await this.loadWeatherFromProxy(isRefresh);
         return;
       }
 
@@ -891,13 +891,16 @@ export class LocalizedWeatherPanel {
     }
   }
 
-  private async loadWeatherFromProxy(): Promise<void> {
+  private async loadWeatherFromProxy(bypassCache = false): Promise<void> {
     const endpoint = this.weatherConfig.apiEndpoint;
-    const response = await this.weatherProxyShare.load(endpoint, () =>
-      firstValueFrom(this.http.get<WeatherProxyResponse>(endpoint)),
+    const response = await this.weatherProxyShare.load(
+      endpoint,
+      () => firstValueFrom(this.http.get<WeatherProxyResponse>(endpoint)),
+      { bypassCache },
     );
 
     if (!response.periods?.length) {
+      this.weatherProxyShare.clear();
       throw new Error('Weather proxy did not return any forecast periods.');
     }
 
