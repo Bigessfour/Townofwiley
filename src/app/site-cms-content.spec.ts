@@ -123,6 +123,36 @@ describe('LocalizedCmsContentStore', () => {
     }
   }
 
+  /** Wait for a GraphQL POST whose query includes `part`, then flush it. */
+  async function flushGraphqlContaining(part: string, response: object): Promise<void> {
+    for (let attempt = 0; attempt < 25; attempt += 1) {
+      await Promise.resolve();
+      const matches = httpTesting.match(
+        (req) =>
+          req.url === 'https://cms.example.com/graphql' &&
+          typeof req.body?.query === 'string' &&
+          req.body.query.includes(part),
+      );
+      if (matches.length > 0) {
+        matches[0]?.flush(response);
+        return;
+      }
+    }
+    throw new Error(`Timed out waiting for GraphQL query containing ${part}`);
+  }
+
+  async function flushAnnouncementScheduleOptional(items: unknown[] = []): Promise<void> {
+    await flushGraphqlContaining('ListAnnouncementSchedule', {
+      data: { listAnnouncements: { items } },
+    });
+  }
+
+  async function flushHomepageTasksOptional(items: unknown[] = []): Promise<void> {
+    await flushGraphqlContaining('ListHomepageTasks', {
+      data: { listHomepageTasks: { items } },
+    });
+  }
+
   beforeEach(() => {
     TestBed.resetTestingModule();
     window.localStorage.setItem('tow-site-language', 'en');
@@ -374,9 +404,24 @@ describe('LocalizedCmsContentStore', () => {
     });
 
     await Promise.resolve();
+    await flushAnnouncementScheduleOptional();
 
-    const extendedRequest = httpTesting.expectOne('https://cms.example.com/graphql');
-    expect(extendedRequest.request.body.query as string).toContain('GetPublicCmsExtendedContent');
+    const extendedMatches = await (async () => {
+      for (let attempt = 0; attempt < 25; attempt += 1) {
+        await Promise.resolve();
+        const matches = httpTesting.match(
+          (req) =>
+            req.url === 'https://cms.example.com/graphql' &&
+            typeof req.body?.query === 'string' &&
+            req.body.query.includes('GetPublicCmsExtendedContent'),
+        );
+        if (matches.length > 0) {
+          return matches;
+        }
+      }
+      throw new Error('Timed out waiting for GetPublicCmsExtendedContent');
+    })();
+    const extendedRequest = extendedMatches[0]!;
     expect(extendedRequest.request.body.query as string).toContain(
       'listBusinesses(filter: { active: { eq: true } }, limit: 100)',
     );
@@ -518,10 +563,11 @@ describe('LocalizedCmsContentStore', () => {
             },
           ],
         },
+        listSiteCopies: { items: [] },
       },
     });
 
-    await Promise.resolve();
+    await flushHomepageTasksOptional();
 
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-04-14T12:00:00Z'));
@@ -611,17 +657,17 @@ describe('LocalizedCmsContentStore', () => {
     });
 
     await Promise.resolve();
-
-    httpTesting.expectOne('https://cms.example.com/graphql').flush({
+    await flushAnnouncementScheduleOptional();
+    await flushGraphqlContaining('GetPublicCmsExtendedContent', {
       data: {
         listBusinesses: { items: [] },
         listPublicDocuments: { items: [] },
         listExternalNewsLinks: { items: [] },
         listLeadershipRosterEntries: { items: [] },
+        listSiteCopies: { items: [] },
       },
     });
-
-    await Promise.resolve();
+    await flushHomepageTasksOptional();
 
     expect(store.alertBanner().enabled).toBe(false);
     expect(store.alertBanner().title).toBe('Urgent town update');

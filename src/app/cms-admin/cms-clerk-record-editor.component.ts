@@ -20,6 +20,7 @@ import { MessageModule } from 'primeng/message';
 import { OrderListModule } from 'primeng/orderlist';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
+import { EditorModule } from 'primeng/editor';
 import { TextareaModule } from 'primeng/textarea';
 import { StaffAuthService } from '../auth/staff-auth.service';
 import { CmsGenericModelAdminService } from '../cms-generic-model-admin.service';
@@ -83,6 +84,7 @@ import { resolveOrderListAfterReorder } from './cms-order-list-reorder';
     SelectModule,
     TableModule,
     TextareaModule,
+    EditorModule,
   ],
   templateUrl: './cms-clerk-record-editor.component.html',
   styleUrl: './cms-clerk-record-editor.component.scss',
@@ -347,7 +349,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
   });
 
   /**
-   * URL the "See on live site (public view refreshed)" button opens.
+   * URL the post-save "See on live website" button opens.
    * - When a record has just been saved, links straight to the per-record DOM id on the live site.
    * - When no save has happened yet, falls back to the section-level URL so the button still works.
    * - Returns `null` for tasks with `showPublicPreview: false`.
@@ -748,6 +750,19 @@ export class CmsClerkRecordEditorComponent implements OnInit {
         savedId = await this.genericModel.updateModel(active.model, input);
       } else {
         savedId = await this.genericModel.createModel(active.model, input);
+      }
+
+      const partialSaveWarning =
+        active.model === 'SiteSettings'
+          ? this.siteSettings.consumeLastMutationWarning()
+          : this.genericModel.consumeLastMutationWarning();
+      if (partialSaveWarning) {
+        this.messages.add({
+          severity: 'warn',
+          summary: 'Saved with skipped fields',
+          detail: partialSaveWarning,
+          life: 16_000,
+        });
       }
 
       const savedFormSnapshot = { ...this.formValues() };

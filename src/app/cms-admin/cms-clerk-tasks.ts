@@ -12,6 +12,7 @@ export type ClerkCmsTaskId =
   | 'external-news'
   | 'emergency-banner'
   | 'edit-site-copy' // lightweight UI labels, nav, headings, top tasks (SiteCopy model)
+  | 'homepage-tasks'
   | 'manage-community-calendar';
 
 export type ClerkCmsEditorMode = 'generic' | 'dedicated' | 'documents';
@@ -386,6 +387,35 @@ export const CLERK_CMS_TASKS: ClerkCmsTask[] = [
     ],
     emptyStateMessage:
       'No roster rows yet — add names below after choosing Elected Officials or Town Administration.',
+  },
+  {
+    id: 'homepage-tasks',
+    title: 'Edit homepage How do I… cards',
+    shortDescription:
+      'Change the six resident shortcut cards on the homepage (title, description, link).',
+    model: 'HomepageTask',
+    previewPath: '/',
+    icon: 'pi-list',
+    steps: [
+      'Click Edit content (sign in at /admin/login first).',
+      'Add or edit a card: English title and description are required; Spanish is optional.',
+      'Set the link path (e.g. /pay-bill or /meetings#community) and Show on website.',
+      'Drag to reorder. Hard-refresh townofwiley.gov to confirm.',
+    ],
+    fieldGlossary: [
+      {
+        plainLabel: 'Title (English)',
+        technicalName: 'titleEn',
+        help: 'Card headline residents see in English.',
+      },
+      {
+        plainLabel: 'Link path',
+        technicalName: 'href',
+        help: 'Site path such as /meetings or /services#issue-report.',
+      },
+    ],
+    emptyStateMessage:
+      'No CMS cards yet — the homepage uses the built-in How do I… list until you add rows here.',
   },
   {
     id: 'business-directory',

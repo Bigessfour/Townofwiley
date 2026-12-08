@@ -35,6 +35,51 @@ export const SITE_COPY_KEY_CATALOG: readonly SiteCopyKeyCatalogEntry[] = [
   },
   { key: 'noticesKicker', plainLabel: 'Homepage notices kicker', appearsOn: '/ (notices panel)' },
   { key: 'noticesHeading', plainLabel: 'Homepage notices heading', appearsOn: '/ (notices panel)' },
+  { key: 'searchKicker', plainLabel: 'Search panel kicker', appearsOn: '/ (search panel)' },
+  { key: 'searchHeading', plainLabel: 'Search panel heading', appearsOn: '/ (search panel)' },
+  { key: 'searchLabel', plainLabel: 'Search panel helper text', appearsOn: '/ (search panel)' },
+  {
+    key: 'searchPlaceholder',
+    plainLabel: 'Search box placeholder',
+    appearsOn: 'Header search + homepage search',
+  },
+  { key: 'searchActionLabel', plainLabel: 'Search button label', appearsOn: '/ (search panel)' },
+  { key: 'searchNote', plainLabel: 'Search panel note', appearsOn: '/ (search panel)' },
+  {
+    key: 'searchEmptyState',
+    plainLabel: 'Search empty results message',
+    appearsOn: '/ (search panel)',
+  },
+  {
+    key: 'thisWeekKicker',
+    plainLabel: 'This week in Wiley kicker',
+    appearsOn: '/ (this week panel)',
+  },
+  {
+    key: 'thisWeekHeading',
+    plainLabel: 'This week in Wiley heading',
+    appearsOn: '/ (this week panel)',
+  },
+  {
+    key: 'thisWeekComingUpHeading',
+    plainLabel: 'Coming up in Wiley heading',
+    appearsOn: '/ (this week panel)',
+  },
+  {
+    key: 'thisWeekEmpty',
+    plainLabel: 'This week empty state',
+    appearsOn: '/ (this week panel)',
+  },
+  {
+    key: 'thisWeekViewCalendar',
+    plainLabel: 'This week “Open the calendar” label',
+    appearsOn: '/ (this week panel)',
+  },
+  {
+    key: 'siteMetaDescription',
+    plainLabel: 'Browser meta description (SEO)',
+    appearsOn: 'All pages (meta description)',
+  },
   { key: 'menuQuickTasksLabel', plainLabel: 'Mega menu: I Want To…', appearsOn: 'Site header menu' },
   {
     key: 'menuGovernmentLabel',
@@ -165,6 +210,19 @@ const PAGE_HEADING_KEYS = [
   'contactTownHallHours',
   'noticesKicker',
   'noticesHeading',
+  'searchKicker',
+  'searchHeading',
+  'searchLabel',
+  'searchPlaceholder',
+  'searchActionLabel',
+  'searchNote',
+  'searchEmptyState',
+  'thisWeekKicker',
+  'thisWeekHeading',
+  'thisWeekComingUpHeading',
+  'thisWeekEmpty',
+  'thisWeekViewCalendar',
+  'siteMetaDescription',
 ] as const satisfies readonly (keyof AppCopy)[];
 
 const OVERRIDABLE_STRING_KEYS = [...PAGE_HEADING_KEYS, ...MENU_LABEL_KEYS] as const satisfies readonly (

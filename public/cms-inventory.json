@@ -103,6 +103,14 @@
       "publicApiKeyRead": true,
       "clerkEditorModel": true,
       "staffUserPoolCrud": true
+    },
+    {
+      "model": "HomepageTask",
+      "tableName": "HomepageTask-okoh3v23ord33kuggsg3p5n4sm-NONE",
+      "itemCount": null,
+      "publicApiKeyRead": true,
+      "clerkEditorModel": true,
+      "staffUserPoolCrud": true
     }
   ],
   "capabilities": {
@@ -117,7 +125,8 @@
       "Business",
       "PublicDocument",
       "ExternalNewsLink",
-      "SiteCopy"
+      "SiteCopy",
+      "HomepageTask"
     ],
     "staffOnlyModels": [],
     "heroFields": [

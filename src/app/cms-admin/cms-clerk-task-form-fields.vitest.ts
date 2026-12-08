@@ -113,10 +113,18 @@ describe('cms-clerk-task-form-fields', () => {
     const pdfField = clerkTaskFormFields('post-notice').find(
       (field) => field.name === 'attachmentKey',
     );
+    const detailField = clerkTaskFormFields('post-notice').find((field) => field.name === 'detail');
     expect(kindField?.type).toBe('select');
     expect(kindField?.options?.some((option) => option.value === 'newsletter')).toBe(true);
     expect(pdfField?.type).toBe('fileOrUrl');
     expect(pdfField?.uploadSectionId).toBe('newsletter');
+    expect(detailField?.type).toBe('richtext');
+  });
+
+  it('includes draft and scheduled publish fields on post-notice', () => {
+    const fields = clerkTaskFormFields('post-notice');
+    expect(fields.find((field) => field.name === 'publishStatus')?.type).toBe('select');
+    expect(fields.find((field) => field.name === 'publishAt')?.type).toBe('datetime');
   });
 
   it('describes post-notice imageUrl as a photo or webpage, including StoryMaps', () => {

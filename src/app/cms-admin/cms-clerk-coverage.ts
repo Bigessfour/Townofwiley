@@ -20,6 +20,13 @@ export const CLERK_COVERAGE_ROWS: readonly ClerkCoverageRow[] = [
     adminHint: 'Edit content → save → See on website',
   },
   {
+    whatResidentsSee: 'How do I… shortcut cards',
+    whereOnSite: 'Homepage',
+    method: 'admin-task',
+    taskId: 'homepage-tasks',
+    adminHint: 'Add or reorder cards; empty CMS keeps built-in list',
+  },
+  {
     whatResidentsSee: 'Emergency banner at top of site',
     whereOnSite: 'All pages when turned on',
     method: 'admin-task',
@@ -134,6 +141,7 @@ export function clerkTaskTitleForModel(modelName: string | undefined): string | 
     Business: 'Update business directory',
     ExternalNewsLink: 'External news links',
     SiteCopy: 'Change menu labels and page headings',
+    HomepageTask: 'Edit homepage How do I… cards',
     ContactPage: 'Update the Contact page',
   };
   return map[modelName] ?? null;

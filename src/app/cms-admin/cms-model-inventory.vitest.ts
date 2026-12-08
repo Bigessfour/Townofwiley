@@ -18,6 +18,7 @@ describe('cms-model-inventory', () => {
       'PublicDocument',
       'ExternalNewsLink',
       'SiteCopy',
+      'HomepageTask',
     ]);
   });
 
@@ -45,6 +46,10 @@ describe('cms-model-inventory', () => {
       sortField: 'displayOrder',
       prefixField: 'key',
     });
+    expect(cmsOrderedEditorConfig('HomepageTask')).toEqual({
+      previewField: 'titleEn',
+      sortField: 'displayOrder',
+    });
     expect(cmsOrderedEditorConfig('Announcement')).toBeUndefined();
   });
 
@@ -66,9 +71,11 @@ describe('cms-model-inventory', () => {
       PublicDocument: 0,
       ExternalNewsLink: 2,
       SiteCopy: 3,
+      HomepageTask: 0,
     };
     expect(liveCountForModel('Business', counts)).toBe(11);
     expect(liveCountForModel('SiteCopy', counts)).toBe(3);
+    expect(liveCountForModel('HomepageTask', counts)).toBe(0);
     expect(liveCountForModel('Announcement', counts)).toBe(2);
   });
 });

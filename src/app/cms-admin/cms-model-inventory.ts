@@ -149,6 +149,18 @@ export const CMS_MODEL_DEFINITIONS: CmsModelDefinition[] = [
       prefixField: 'key',
     },
   },
+  {
+    model: 'HomepageTask',
+    publicApiKeyRead: true,
+    routes: '/ (How do I… cards)',
+    keyFields: 'titleEn, descriptionEn, href, displayOrder, active',
+    emptyWarningEn: 'No HomepageTask rows — homepage uses bundled How do I… cards.',
+    emptyWarningEs: 'Sin HomepageTask — la portada usa las tarjetas incluidas.',
+    ordered: {
+      previewField: 'titleEn',
+      sortField: 'displayOrder',
+    },
+  },
 ];
 
 export function cmsOrderedEditorConfig(model: string): CmsOrderedEditorConfig | undefined {
@@ -168,6 +180,7 @@ export function liveCountForModel(
     PublicDocument: number;
     ExternalNewsLink: number;
     SiteCopy: number;
+    HomepageTask: number;
   },
 ): number | undefined {
   if (model in counts) {

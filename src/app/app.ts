@@ -250,7 +250,7 @@ export class App {
     return buildBrowserDescription({
       isNotFound: this.isNotFoundMode(),
       notFoundMetaDescription: copy.notFoundMetaDescription,
-      siteMetaDescription: copy.siteMetaDescription,
+      siteMetaDescription: this.cmsStore.siteMetaDescription() || copy.siteMetaDescription,
       featureTitle: featurePage?.title,
       featureSummary: featurePage?.summary,
     });

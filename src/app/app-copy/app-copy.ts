@@ -90,6 +90,12 @@ export const APP_COPY: Record<SiteLanguage, AppCopy> = {
       'Results update as you type. Try a common search below, or use the header from any page.',
     searchEmptyState:
       'No direct match yet. Try taxes, meetings, utilities, weather, or road issues.',
+    thisWeekKicker: 'Calendar',
+    thisWeekHeading: 'This week in Wiley',
+    thisWeekComingUpHeading: 'Coming up in Wiley',
+    thisWeekEmpty:
+      'No upcoming events are posted yet. Check the town calendar for meetings and community gatherings.',
+    thisWeekViewCalendar: 'Open the calendar',
     mobileOnlinePaymentsLabel: 'Online Payments',
     mobileIssueLabel: 'Report Street/Utility Issue',
     mobileRecordsLabel: 'Records & clerk assistance',
@@ -560,6 +566,12 @@ export const APP_COPY: Record<SiteLanguage, AppCopy> = {
       'Los resultados se actualizan al escribir. Pruebe una búsqueda común abajo, o use el encabezado en cualquier página.',
     searchEmptyState:
       'Todavia no hay coincidencia directa. Pruebe impuestos, reuniones, servicios, clima o calles.',
+    thisWeekKicker: 'Calendario',
+    thisWeekHeading: 'Esta semana en Wiley',
+    thisWeekComingUpHeading: 'Próximamente en Wiley',
+    thisWeekEmpty:
+      'Todavía no hay eventos próximos. Consulte el calendario del pueblo para reuniones y eventos comunitarios.',
+    thisWeekViewCalendar: 'Abrir el calendario',
     mobileOnlinePaymentsLabel: 'Pagos en linea',
     mobileIssueLabel: 'Reportar problema de calle o servicio',
     mobileRecordsLabel: 'Registros y ayuda de la secretaria',

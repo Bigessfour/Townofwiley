@@ -136,7 +136,11 @@
                   (error)="hideBrokenThumbnail($event)"
                 />
               }
-              <p>{{ featuredNotice.detail }}</p>
+              @if (featuredNotice.detail | cmsNoticeHtml; as html) {
+                <div class="news-card-detail" [innerHTML]="html"></div>
+              } @else {
+                <p>{{ featuredNotice.detail }}</p>
+              }
             </ng-template>
             <ng-template #footer>
               <span
@@ -174,7 +178,11 @@
                   [alt]="featuredNotice.title"
                 />
               }
-              <p>{{ featuredNotice.detail }}</p>
+              @if (featuredNotice.detail | cmsNoticeHtml; as html) {
+                <div class="news-card-detail" [innerHTML]="html"></div>
+              } @else {
+                <p>{{ featuredNotice.detail }}</p>
+              }
             </ng-template>
           </p-card>
         </article>
@@ -221,7 +229,11 @@
                         (error)="hideBrokenThumbnail($event)"
                       />
                     }
-                    <p class="public-card-copy news-card-detail">{{ item.detail }}</p>
+                    @if (item.detail | cmsNoticeHtml; as html) {
+                      <div class="public-card-copy news-card-detail" [innerHTML]="html"></div>
+                    } @else {
+                      <p class="public-card-copy news-card-detail">{{ item.detail }}</p>
+                    }
                   </ng-template>
                   <ng-template #footer>
                     <span
@@ -258,7 +270,11 @@
                         [alt]="item.title"
                       />
                     }
-                    <p class="public-card-copy news-card-detail">{{ item.detail }}</p>
+                    @if (item.detail | cmsNoticeHtml; as html) {
+                      <div class="public-card-copy news-card-detail" [innerHTML]="html"></div>
+                    } @else {
+                      <p class="public-card-copy news-card-detail">{{ item.detail }}</p>
+                    }
                   </ng-template>
                 </p-card>
               </article>

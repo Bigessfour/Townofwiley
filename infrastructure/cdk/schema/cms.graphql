@@ -14,6 +14,8 @@ type SiteSettings
   phone: AWSPhone
   email: AWSEmail
   pageTitle: String
+  """Optional homepage / default meta description for search engines."""
+  metaDescription: String
   heroEyebrow: String
   heroStatus: String
   heroTitle: String
@@ -70,6 +72,12 @@ type Announcement
   priority: Int
   imageUrl: AWSURL
   active: Boolean!
+  """
+  `draft` hides from the public site; `published` (or omit) shows when active.
+  """
+  publishStatus: String
+  """When set, public site shows the notice only after this datetime (ISO)."""
+  publishAt: AWSDateTime
 }
 
 type Event
@@ -87,6 +95,27 @@ type Event
   location: String
   start: AWSDateTime!
   end: AWSDateTime
+  active: Boolean!
+}
+
+type HomepageTask
+  @model
+  @auth(
+    rules: [
+      { allow: public, provider: apiKey, operations: [read] }
+      { allow: private, provider: identityPool, operations: [read, create, update, delete] }
+      { allow: private, provider: userPools, operations: [read, create, update, delete] }
+    ]
+  ) {
+  id: ID!
+  titleEn: String!
+  titleEs: String
+  descriptionEn: String!
+  descriptionEs: String
+  noteEn: String
+  noteEs: String
+  href: String!
+  displayOrder: Int
   active: Boolean!
 }
 

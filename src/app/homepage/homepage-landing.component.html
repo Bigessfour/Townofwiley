@@ -262,7 +262,7 @@
                 </div>
               }
             </div>
-          } @else {
+          } @else if (meetings().length) {
             <div class="stack-list grid gap-3">
               @for (meeting of meetings(); track meeting.title) {
                 <article class="home-info-row meeting-card">
@@ -296,6 +296,8 @@
                 </article>
               }
             </div>
+          } @else {
+            <p class="public-empty-state" role="status">{{ appCopy().meetingsEmptyState }}</p>
           }
         </p-card>
 
@@ -348,7 +350,11 @@
                   >
                     <p class="notice-timeline-date notice-timeline-date--in-card">{{ notice.date }}</p>
                     <p class="notice-card-title">{{ notice.title }}</p>
-                    <p class="notice-card-detail">{{ notice.detail }}</p>
+                    @if (notice.detail | cmsNoticeHtml; as html) {
+                      <div class="notice-card-detail" [innerHTML]="html"></div>
+                    } @else {
+                      <p class="notice-card-detail">{{ notice.detail }}</p>
+                    }
                     <p class="notice-card-cta">
                       {{ noticeExternalCta(noticeLink.kind) }}
                       <span class="sr-only"> ({{ externalLinkNewTabHint() }})</span>
@@ -362,7 +368,11 @@
                   >
                     <p class="notice-timeline-date notice-timeline-date--in-card">{{ notice.date }}</p>
                     <p class="notice-card-title">{{ notice.title }}</p>
-                    <p class="notice-card-detail">{{ notice.detail }}</p>
+                    @if (notice.detail | cmsNoticeHtml; as html) {
+                      <div class="notice-card-detail" [innerHTML]="html"></div>
+                    } @else {
+                      <p class="notice-card-detail">{{ notice.detail }}</p>
+                    }
                   </a>
                 }
               </ng-template>

@@ -12,7 +12,12 @@ import {
 } from './public-document-event-link';
 import { resolveCmsCoreLoadFailureUi } from './cms-load-failure-ui';
 import { shouldRunCmsRevisionPollTick } from './cms-revision-poll';
+import {
+  homepageTasksFromCms,
+  type HomepageTaskRecord as HomepageTaskCmsRecord,
+} from './homepage/homepage-task-from-cms';
 import { SiteLanguage, SiteLanguageService } from './site-language';
+import type { TopTask } from './app-copy';
 
 /** Bundled homepage hero helpers (wheat / plains); never rely on short-lived S3 presigns. */
 export {
@@ -395,6 +400,7 @@ interface CmsGraphqlList<T> {
 interface SiteSettingsRecord {
   townName: string;
   pageTitle?: string | null;
+  metaDescription?: string | null;
   heroEyebrow?: string | null;
   heroStatus?: string | null;
   heroTitle?: string | null;
@@ -428,6 +434,10 @@ interface AnnouncementRecord {
   priority?: number | null;
   imageUrl?: string | null;
   active: boolean;
+  /** `draft` hides from public; omit or `published` shows when active. */
+  publishStatus?: string | null;
+  /** Public only after this ISO datetime when set. */
+  publishAt?: string | null;
 }
 
 interface OfficialContactRecord {
@@ -507,6 +517,8 @@ interface SiteCopyRecord {
   displayOrder?: number | null;
 }
 
+type HomepageTaskRecord = HomepageTaskCmsRecord;
+
 interface CmsGraphqlResponse {
   data?: {
     listSiteSettings?: CmsGraphqlList<SiteSettingsRecord>;
@@ -517,6 +529,7 @@ interface CmsGraphqlResponse {
     listOfficialContacts?: CmsGraphqlList<OfficialContactRecord>;
     listBusinesses?: CmsGraphqlList<BusinessRecord>;
     listPublicDocuments?: CmsGraphqlList<PublicDocumentRecord>;
+    listHomepageTasks?: CmsGraphqlList<HomepageTaskRecord>;
     listExternalNewsLinks?: CmsGraphqlList<ExternalNewsLinkRecord>;
     listLeadershipRosterEntries?: CmsGraphqlList<LeadershipRosterEntryRecord>;
     listSiteCopies?: CmsGraphqlList<SiteCopyRecord>;
@@ -877,6 +890,7 @@ interface CmsPersistedSnapshot {
   externalNewsLinkRecords: ExternalNewsLinkRecord[];
   leadershipRosterRecords?: LeadershipRosterEntryRecord[];
   siteCopyRecords?: SiteCopyRecord[];
+  homepageTaskRecords?: HomepageTaskRecord[];
 }
 
 export type CmsContentSource = 'bundled' | 'loading' | 'live' | 'cached';
@@ -915,6 +929,7 @@ export class LocalizedCmsContentStore {
   private readonly externalNewsLinkRecordsState = signal<ExternalNewsLinkRecord[]>([]);
   private readonly leadershipRosterRecordsState = signal<LeadershipRosterEntryRecord[]>([]);
   private readonly siteCopyRecordsState = signal<SiteCopyRecord[]>([]);
+  private readonly homepageTaskRecordsState = signal<HomepageTaskRecord[]>([]);
   private readonly loadState = signal<'fallback' | 'loading' | 'studio' | 'error'>('fallback');
   private readonly loadErrorState = signal<string | null>(null);
   private readonly contentSourceState = signal<CmsContentSource>('bundled');
@@ -988,6 +1003,30 @@ export class LocalizedCmsContentStore {
       es: record.valueEs || undefined,
     };
   }
+
+  /** CMS homepage shortcut cards; empty when no active HomepageTask rows (use APP_COPY fallback). */
+  readonly homepageTasks = computed((): TopTask[] =>
+    homepageTasksFromCms(this.homepageTaskRecordsState(), this.siteLanguage()),
+  );
+
+  /**
+   * Meta description for `<meta name="description">`.
+   * Prefers SiteSettings.metaDescription when present (after schema deploy), else SiteCopy key
+   * `siteMetaDescription` (works with today's SiteCopy model).
+   */
+  readonly siteMetaDescription = computed(() => {
+    const fromSettings = this.siteSettingsState()?.metaDescription?.trim();
+    if (fromSettings) {
+      return fromSettings;
+    }
+    const fromCopy = this.getSiteCopy('siteMetaDescription');
+    const lang = this.siteLanguage();
+    if (lang === 'es' && fromCopy?.es?.trim()) {
+      return fromCopy.es.trim();
+    }
+    return fromCopy?.en?.trim() || null;
+  });
+
   /** Active record counts after the latest AppSync load (for `/admin` inventory). */
   readonly modelCounts = computed(() => ({
     SiteSettings: this.siteSettingsState() ? 1 : 0,
@@ -1000,6 +1039,7 @@ export class LocalizedCmsContentStore {
     PublicDocument: this.publicDocumentRecordsState().filter((r) => r.active).length,
     ExternalNewsLink: this.externalNewsLinkRecordsState().filter((r) => r.active).length,
     SiteCopy: this.siteCopyRecordsState().filter((r) => r.active).length,
+    HomepageTask: this.homepageTaskRecordsState().filter((r) => r.active).length,
   }));
   readonly isLoading = computed(() => this.loadState() === 'loading');
   readonly loadError = computed(() => this.loadErrorState());
@@ -1240,6 +1280,7 @@ export class LocalizedCmsContentStore {
         : PUBLIC_CMS_CORE_QUERY;
       const coreResponse = await this.postCmsGraphql(coreQuery);
       this.applyCoreResponse(coreResponse);
+      await this.loadAnnouncementScheduleOptional();
       if (options?.reconcileAnnouncements) {
         await this.reconcileAnnouncementRecordsFromPrimaryKey();
       }
@@ -1284,6 +1325,7 @@ export class LocalizedCmsContentStore {
       const extendedResponse = await this.postCmsGraphql(extendedQuery);
       this.applyExtendedResponse(extendedResponse);
       this.extendedLoadState.set('studio');
+      await this.loadHomepageTasksOptional();
       this.persistSnapshot();
     } catch (error) {
       this.extendedLoadState.set('error');
@@ -1292,6 +1334,80 @@ export class LocalizedCmsContentStore {
         phase: 'extended',
         error: this.readLoadError(error),
       });
+      await this.loadHomepageTasksOptional();
+    }
+  }
+
+  /**
+   * Announcement.publishStatus / publishAt — optional until TowCms schema redeploy.
+   * Merges into already-loaded notice rows without failing the core query.
+   */
+  private async loadAnnouncementScheduleOptional(): Promise<void> {
+    try {
+      const response = await this.postCmsGraphql(`query ListAnnouncementSchedule {
+        listAnnouncements(limit: 50) {
+          items {
+            id
+            publishStatus
+            publishAt
+          }
+        }
+      }`);
+      const items = (response.data?.listAnnouncements?.items ?? []).filter(
+        (item): item is AnnouncementRecord => Boolean(item?.id),
+      );
+      if (!items.length) {
+        return;
+      }
+      const byId = new Map(items.map((item) => [item.id, item]));
+      this.noticeRecordsState.update((rows) =>
+        rows.map((row) => {
+          const extra = byId.get(row.id);
+          if (!extra) {
+            return row;
+          }
+          return {
+            ...row,
+            publishStatus: extra.publishStatus ?? row.publishStatus,
+            publishAt: extra.publishAt ?? row.publishAt,
+          };
+        }),
+      );
+    } catch {
+      // Fields not deployed yet — all active notices stay visible (treat as published).
+    }
+  }
+
+  /**
+   * HomepageTask is a newer model — fetch separately so a missing schema does not fail
+   * businesses / SiteCopy / roster (extended query).
+   */
+  private async loadHomepageTasksOptional(): Promise<void> {
+    try {
+      const response = await this.postCmsGraphql(`query ListHomepageTasks {
+        listHomepageTasks(filter: { active: { eq: true } }, limit: 50) {
+          items {
+            id
+            titleEn
+            titleEs
+            descriptionEn
+            descriptionEs
+            noteEn
+            noteEs
+            href
+            displayOrder
+            active
+          }
+        }
+      }`);
+      this.homepageTaskRecordsState.set(
+        (response.data?.listHomepageTasks?.items ?? []).filter(
+          (item): item is HomepageTaskRecord => Boolean(item),
+        ),
+      );
+    } catch {
+      // Model not deployed yet — keep APP_COPY fallback via empty list.
+      this.homepageTaskRecordsState.set([]);
     }
   }
 
@@ -1472,6 +1588,7 @@ export class LocalizedCmsContentStore {
     this.publicDocumentRecordsState.set([]);
     this.externalNewsLinkRecordsState.set([]);
     this.leadershipRosterRecordsState.set([]);
+    this.homepageTaskRecordsState.set([]);
   }
 
   private async hydrateFromOfflineSnapshots(): Promise<boolean> {
@@ -1570,6 +1687,7 @@ export class LocalizedCmsContentStore {
       externalNewsLinkRecords: this.externalNewsLinkRecordsState(),
       leadershipRosterRecords: this.leadershipRosterRecordsState(),
       siteCopyRecords: this.siteCopyRecordsState(),
+      homepageTaskRecords: this.homepageTaskRecordsState(),
     };
   }
 
@@ -1584,6 +1702,7 @@ export class LocalizedCmsContentStore {
     this.externalNewsLinkRecordsState.set(snapshot.externalNewsLinkRecords ?? []);
     this.leadershipRosterRecordsState.set(snapshot.leadershipRosterRecords ?? []);
     this.siteCopyRecordsState.set(snapshot.siteCopyRecords ?? []);
+    this.homepageTaskRecordsState.set(snapshot.homepageTaskRecords ?? []);
     this.activeSnapshotSavedAt = snapshot.savedAt;
     this.activeContentRevision = snapshot.savedAt;
     if (this.snapshotIncludesExtendedContent(snapshot)) {
@@ -1597,7 +1716,8 @@ export class LocalizedCmsContentStore {
       (snapshot.publicDocumentRecords?.length ?? 0) > 0 ||
       (snapshot.externalNewsLinkRecords?.length ?? 0) > 0 ||
       (snapshot.leadershipRosterRecords?.length ?? 0) > 0 ||
-      (snapshot.siteCopyRecords?.length ?? 0) > 0
+      (snapshot.siteCopyRecords?.length ?? 0) > 0 ||
+      (snapshot.homepageTaskRecords?.length ?? 0) > 0
     );
   }
 
@@ -1844,12 +1964,29 @@ export class LocalizedCmsContentStore {
     ].some((fallback) => this.normalizeComparableText(fallback) === normalizedValue);
   }
 
+  private announcementIsScheduledVisible(record: AnnouncementRecord): boolean {
+    const status = (this.cleanText(record.publishStatus) ?? 'published').toLowerCase();
+    if (status === 'draft' && !this.includeInactiveCmsRecords()) {
+      return false;
+    }
+    const publishAt = this.cleanText(record.publishAt);
+    if (!publishAt || this.includeInactiveCmsRecords()) {
+      return true;
+    }
+    const when = Date.parse(publishAt);
+    if (Number.isNaN(when)) {
+      return true;
+    }
+    return when <= Date.now();
+  }
+
   private normalizeAnnouncements(
     records: AnnouncementRecord[],
     language: SiteLanguage,
   ): CmsNotice[] {
     const notices = records
       .filter((record) => this.recordIsPublic(record))
+      .filter((record) => this.announcementIsScheduledVisible(record))
       .map((record) => ({
         ...record,
         id: record.id.trim(),
