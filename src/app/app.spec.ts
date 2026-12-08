@@ -297,7 +297,7 @@ describe('App', () => {
     const recordsRoute = routes.find((route) => route.path === 'records');
     const documentsRoute = routes.find((route) => route.path === 'documents');
     const noticesRoute = routes.find((route) => route.path === 'notices');
-    expect(recordsRoute?.redirectTo).toBe('/contact');
+    expect(recordsRoute?.redirectTo).toBe('/meetings');
     expect(documentsRoute?.redirectTo).toBe('/meetings');
     expect(noticesRoute?.canActivate?.length).toBeGreaterThan(0);
     expect(noticesRoute?.loadComponent).toBeUndefined();
