@@ -22,6 +22,7 @@ import {
 } from '../site-cms-content';
 import { SiteLanguage, SiteLanguageService } from '../site-language';
 import { ResidentIssuePanel } from './panels/issue-panel';
+import { resolveServicesFragmentNavigation } from './resolve-services-fragment-navigation';
 
 type IssueCategory = 'water' | 'street' | 'streetlight' | 'property' | 'other';
 type ServicePanelId = 'payment' | 'issue' | 'weather';
@@ -342,12 +343,9 @@ export class ResidentServices {
         this.scrollToIssueReport();
         return;
       }
-      if (fragment === 'payment-help') {
-        void this.router.navigate(['/pay-bill'], { replaceUrl: true });
-        return;
-      }
-      if (fragment === 'weather-alerts') {
-        void this.router.navigate(['/weather'], { replaceUrl: true });
+      const redirect = resolveServicesFragmentNavigation(fragment);
+      if (redirect) {
+        void this.router.navigate(redirect.commands, redirect.extras);
       }
     });
   }

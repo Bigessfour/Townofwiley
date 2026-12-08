@@ -20,7 +20,9 @@
       <p-message severity="success" class="admin-login__banner">{{ successMessage()! }}</p-message>
     }
     @if (loadError()) {
-      <p-message severity="error" class="admin-login__banner">{{ loadError()! }}</p-message>
+      <p-message id="admin-login-error" severity="error" class="admin-login__banner">{{
+        loadError()!
+      }}</p-message>
     }
 
     @switch (step()) {
@@ -45,6 +47,7 @@
               [attr.aria-invalid]="
                 signInForm.controls.email.invalid && signInForm.controls.email.touched
               "
+              [attr.aria-describedby]="loadError() ? 'admin-login-error' : null"
             />
           </label>
           <label class="admin-login__field" for="admin-login-password">
@@ -60,6 +63,7 @@
               [attr.aria-invalid]="
                 signInForm.controls.password.invalid && signInForm.controls.password.touched
               "
+              [attr.aria-describedby]="loadError() ? 'admin-login-error' : null"
             />
           </label>
           <p class="admin-login__secondary-action">

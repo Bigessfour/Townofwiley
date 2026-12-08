@@ -10,6 +10,8 @@ import {
   buildAgendaHubHrefByEventId,
   buildLinkedAgendaDocumentByEventId,
 } from './public-document-event-link';
+import { resolveCmsCoreLoadFailureUi } from './cms-load-failure-ui';
+import { shouldRunCmsRevisionPollTick } from './cms-revision-poll';
 import { SiteLanguage, SiteLanguageService } from './site-language';
 
 /** Bundled homepage hero helpers (wheat / plains); never rely on short-lived S3 presigns. */
@@ -1247,25 +1249,27 @@ export class LocalizedCmsContentStore {
       void this.loadExtendedContent();
     } catch (error) {
       // Staff force refresh skips stale localStorage / build-snapshot fallback so errors are visible.
-      if (
+      const usedCachedSnapshot =
         !options?.bypassOfflineFallback &&
-        (this.restorePersistedSnapshot() || this.offlineSnapshotApplied)
-      ) {
-        this.loadState.set('studio');
-        this.contentSourceState.set('cached');
-        this.loadErrorState.set(this.readCachedFallbackMessage());
-      } else {
+        (this.restorePersistedSnapshot() || this.offlineSnapshotApplied);
+      const failureUi = resolveCmsCoreLoadFailureUi({
+        usedCachedSnapshot,
+        hardErrorMessage: this.readLoadError(error),
+      });
+
+      if (!usedCachedSnapshot) {
         this.applyFallbackContent();
-        this.loadState.set('error');
-        this.contentSourceState.set('bundled');
-        this.loadErrorState.set(this.readLoadError(error));
       }
+
+      this.loadState.set(failureUi.loadState);
+      this.contentSourceState.set(failureUi.contentSource);
+      this.loadErrorState.set(failureUi.loadError);
 
       this.logging.log('warn', 'CMS core content load failed', {
         eventType: 'cms_load_failed',
         phase: 'core',
         error: this.readLoadError(error),
-        usedCachedSnapshot: this.contentSourceState() === 'cached',
+        usedCachedSnapshot: failureUi.contentSource === 'cached',
       });
     }
   }
@@ -1627,6 +1631,13 @@ export class LocalizedCmsContentStore {
 
     this.revisionPollScheduled = true;
     window.setInterval(() => {
+      if (
+        typeof document !== 'undefined' &&
+        !shouldRunCmsRevisionPollTick(document.visibilityState)
+      ) {
+        return;
+      }
+
       void this.syncPublicContentFromCdnIfRevisionChanged().then((synced) => {
         if (synced) {
           this.loadState.set('studio');
@@ -1697,12 +1708,6 @@ export class LocalizedCmsContentStore {
     return typeof build?.gitSha === 'string' && build.gitSha.trim()
       ? build.gitSha.trim()
       : undefined;
-  }
-
-  private readCachedFallbackMessage(): string {
-    return this.siteLanguage() === 'es'
-      ? 'No se pudo cargar contenido en vivo. Mostrando la ultima copia guardada del pueblo.'
-      : 'Live town content is unavailable. Showing the last saved town copy.';
   }
 
   private normalizeHero(

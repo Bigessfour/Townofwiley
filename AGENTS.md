@@ -23,7 +23,7 @@ Headless CMS: **AWS AppSync (GraphQL)** API `okoh3v23ord33kuggsg3p5n4sm` in the 
 
 **Public-query models (10):** `SiteSettings`, `AlertBanner`, `Announcement`, `Event`, `OfficialContact`, `LeadershipRosterEntry`, `Business`, `PublicDocument`, `ExternalNewsLink`, `SiteCopy`.
 
-**PublicDocument scope (2026 simplification):** The public site reads only `sectionId: meeting-documents` rows (agendas and approved minutes on `/meetings`). Other section IDs remain in AppSync but are ignored client-side; residents email **clerk@townofwiley.gov** via `/contact` for other document requests. `/records` redirects to `/contact`; `/documents` redirects to `/meetings`.
+**PublicDocument scope (2026 simplification):** The public site reads only `sectionId: meeting-documents` rows (agendas and approved minutes on `/meetings`). Other section IDs remain in AppSync but are ignored client-side; residents email **clerk@townofwiley.gov** via `/contact` for other document requests. `/records` and `/documents` both redirect to `/meetings`.
 
 **Not CMS:** Pay links, weather, chatbot, etc. come from env / `runtime-config.js` and need **S3 + CloudFront redeploy**, not a Data manager save.
 

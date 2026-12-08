@@ -18,7 +18,7 @@
     />
   }
 
-  @if ((cmsContentLoadFailed() || cmsLoadError()) && !cmsLoadFallbackDismissed()) {
+  @if (showCmsLoadBanner()) {
     <section
       class="cms-load-status"
       role="status"
@@ -202,6 +202,7 @@
       </div>
 
       <div class="hidden w-full lg:block">
+        <nav [attr.aria-label]="appCopy().primaryNavAriaLabel">
         <p-megamenu
           [model]="menuItems()"
           [pt]="desktopMegaMenuPt"
@@ -311,7 +312,7 @@
             }
           </ng-template>
           <ng-template #end>
-            <div class="header-end-controls flex flex-nowrap items-center gap-3">
+            <div class="header-end-controls flex flex-wrap items-center gap-3">
               <form
                   class="header-search-form max-w-xs"
                   role="search"
@@ -378,6 +379,7 @@
             </div>
           </ng-template>
         </p-megamenu>
+        </nav>
       </div>
     </div>
   </header>

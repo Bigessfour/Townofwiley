@@ -774,59 +774,7 @@ p-tag.section-kicker-tag .p-tag {
   outline-offset: 3px;
 }
 
-.hero-landing {
-  position: relative;
-  width: 100vw;
-  min-height: 32.5rem;
-  margin-top: 0;
-  margin-left: calc(50% - 50vw);
-  overflow: hidden;
-  background: var(--wiley-navy-800);
-}
-
-.hero-landing-media,
-.hero-landing-scrim {
-  position: absolute;
-  inset: 0;
-}
-
-.hero-landing-media {
-  margin: 0;
-}
-
-.hero-landing-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% center;
-  display: block;
-  transform: scale(1.01);
-}
-
-.hero-landing-scrim {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--wiley-navy-950) 55%, transparent) 0%,
-    color-mix(in srgb, var(--wiley-navy-900) 72%, transparent) 100%
-  );
-}
-
-.hero-landing-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32.5rem;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0 20px;
-  text-align: center;
-}
-
-.hero-content {
-  z-index: 2;
-}
+/* Hero layout SSOT: `src/app/app.scss` (.hero-landing*). Do not redeclare here. */
 
 @media (max-width: 960px) {
   .site-header {
@@ -873,18 +821,6 @@ p-tag.section-kicker-tag .p-tag {
     font-size: 0.78rem;
   }
 
-  .hero-landing {
-    min-height: auto;
-  }
-
-  .hero-landing-inner {
-    min-height: 26rem;
-    padding: 0 1rem;
-  }
-
-  .hero-landing-media img {
-    object-position: 68% center;
-  }
 }
 
 /* Mobile-first improvements for phones (< 640px) */

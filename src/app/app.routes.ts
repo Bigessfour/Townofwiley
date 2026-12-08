@@ -66,7 +66,7 @@ export const routes: Routes = [
   },
   {
     path: 'records',
-    redirectTo: '/contact',
+    redirectTo: '/meetings',
     pathMatch: 'full',
   },
   {

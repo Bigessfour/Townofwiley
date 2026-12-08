@@ -18,6 +18,10 @@ describe('cms-public-asset-url', () => {
     );
   });
 
+  it('defaults the bundled LCP hero to the 800px WebP', () => {
+    expect(DEFAULT_HERO_IMAGE_PATH).toBe('/hero-wiley-800.webp');
+  });
+
   it('falls back to bundled hero for empty or ephemeral URLs', () => {
     expect(resolvePublicHeroImageUrl(null)).toBe(DEFAULT_HERO_IMAGE_PATH);
     expect(

@@ -63,10 +63,10 @@ export const WILEY_THEME_PRESET = definePreset(Aura, {
       },
       dark: {
         primary: {
-          color: '#2ab5d7',
+          color: '#edb657',
           inverseColor: '#09090b',
-          hoverColor: '#8adcf0',
-          activeColor: '#1e96b3',
+          hoverColor: '#f3d08a',
+          activeColor: '#d9a24a',
         },
         highlight: {
           background: '#27272a',
@@ -92,7 +92,7 @@ export const WILEY_THEME_PRESET = definePreset(Aura, {
           background: '{surface.0}',
           borderColor: '#a1a1aa',
           hoverBorderColor: '#edb657',
-          focusBorderColor: '#2ab5d7',
+          focusBorderColor: '#edb657',
           color: '{surface.900}',
           placeholderColor: '#a1a1aa',
         },
@@ -233,9 +233,9 @@ export const WILEY_THEME_PRESET = definePreset(Aura, {
               color: '#ffffff',
             },
             secondary: {
-              hoverBackground: 'color-mix(in srgb, #2ab5d7 12%, transparent)',
-              activeBackground: 'color-mix(in srgb, #2ab5d7 18%, transparent)',
-              borderColor: 'color-mix(in srgb, #2ab5d7 45%, transparent)',
+              hoverBackground: 'color-mix(in srgb, #edb657 12%, transparent)',
+              activeBackground: 'color-mix(in srgb, #edb657 18%, transparent)',
+              borderColor: 'color-mix(in srgb, #edb657 45%, transparent)',
               color: '#fafafa',
             },
           },

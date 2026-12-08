@@ -11,6 +11,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
 import { startWith } from 'rxjs';
+import { ariaDescribedByWhen } from '../forms/aria-described-by';
 import { publicRequiredFieldMessage } from '../forms/public-field-validation';
 import {
   CmsContact,
@@ -177,6 +178,10 @@ export class AccessibilitySupport {
     return publicRequiredFieldMessage(control, fieldLabel, {
       requiredFieldMessage: this.copy().requiredFieldMessage,
     });
+  }
+
+  protected describedBy(errorId: string, hasVisibleError: boolean): string | null {
+    return ariaDescribedByWhen(errorId, hasVisibleError);
   }
 
   protected openAccessibilityMailto(event: Event): void {

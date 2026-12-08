@@ -3,7 +3,7 @@
  * Temporary S3 GetObject URLs must never be stored as SiteSettings.heroImageUrl.
  */
 
-export const DEFAULT_HERO_IMAGE_PATH = '/hero-wiley.webp';
+export const DEFAULT_HERO_IMAGE_PATH = '/hero-wiley-800.webp';
 
 /** AWS SigV4 / temporary GetObject query params — not durable for public homepage media. */
 const EPHEMERAL_ASSET_URL_PATTERN =

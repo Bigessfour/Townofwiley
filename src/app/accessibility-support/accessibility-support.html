@@ -52,12 +52,18 @@
               reportForm.controls.preferredContact.invalid &&
               reportForm.controls.preferredContact.touched
             "
+            [attr.aria-describedby]="
+              describedBy(
+                'a11y-contact-error',
+                !!reportFieldMessage(reportForm.controls.preferredContact, copy().contactLabel)
+              )
+            "
           />
           @if (
             reportFieldMessage(reportForm.controls.preferredContact, copy().contactLabel);
             as message
           ) {
-            <p-message severity="error">{{ message }}</p-message>
+            <p-message id="a11y-contact-error" severity="error">{{ message }}</p-message>
           }
         </label>
         <label class="accessibility-field accessibility-field--wide grid gap-1">
@@ -70,9 +76,15 @@
               reportForm.controls.pageOrDocument.invalid &&
               reportForm.controls.pageOrDocument.touched
             "
+            [attr.aria-describedby]="
+              describedBy(
+                'a11y-page-error',
+                !!reportFieldMessage(reportForm.controls.pageOrDocument, copy().pageLabel)
+              )
+            "
           />
           @if (reportFieldMessage(reportForm.controls.pageOrDocument, copy().pageLabel); as message) {
-            <p-message severity="error">{{ message }}</p-message>
+            <p-message id="a11y-page-error" severity="error">{{ message }}</p-message>
           }
         </label>
         <label class="accessibility-field accessibility-field--wide grid gap-1">
@@ -83,9 +95,15 @@
             [autoResize]="true"
             formControlName="details"
             [invalid]="reportForm.controls.details.invalid && reportForm.controls.details.touched"
+            [attr.aria-describedby]="
+              describedBy(
+                'a11y-details-error',
+                !!reportFieldMessage(reportForm.controls.details, copy().detailsLabel)
+              )
+            "
           ></textarea>
           @if (reportFieldMessage(reportForm.controls.details, copy().detailsLabel); as message) {
-            <p-message severity="error">{{ message }}</p-message>
+            <p-message id="a11y-details-error" severity="error">{{ message }}</p-message>
           }
         </label>
       </section>

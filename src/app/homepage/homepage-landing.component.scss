@@ -345,6 +345,7 @@
   box-shadow: var(--shadow-medium);
 }
 
+/* Lift only interactive cards — not section wrappers (.panel, .landing-shortcuts, .support-strip). */
 .public-card,
 .task-card,
 .feature-card,
@@ -353,9 +354,6 @@
 .meeting-card,
 .calendar-card,
 .hero-card,
-.landing-shortcuts,
-.support-strip,
-.panel,
 .fact-card,
 .service-card,
 .contact-card {
@@ -384,10 +382,6 @@
 .calendar-card:focus-visible,
 .hero-card:hover,
 .hero-card:focus-visible,
-.landing-shortcuts:hover,
-.landing-shortcuts:focus-visible,
-.support-strip:hover,
-.support-strip:focus-visible,
 .fact-card:hover,
 .fact-card:focus-visible,
 .service-card:hover,

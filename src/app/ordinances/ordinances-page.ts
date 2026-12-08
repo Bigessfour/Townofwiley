@@ -8,7 +8,12 @@ import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
 import { APP_COPY } from '../app-copy';
 import { SiteLanguage, SiteLanguageService } from '../site-language';
-import { askOrdinanceQuestion, formatOrdinanceCitation, planOrdinanceReply } from './ordinance-ask';
+import {
+  askOrdinanceQuestion,
+  formatOrdinanceCitation,
+  isOrdinanceSendDisabled,
+  planOrdinanceReply,
+} from './ordinance-ask';
 import { assessOrdinanceQuestion } from './ordinance-question-scope';
 import { readOrdinanceRuntimeConfig } from './ordinance-runtime-config';
 
@@ -144,6 +149,12 @@ export class OrdinancesPage {
 
   protected readonly questionTooLong = computed(
     () => this.draft().trim().length > QUESTION_MAX_LENGTH,
+  );
+  protected readonly sendDisabled = computed(() =>
+    isOrdinanceSendDisabled(this.draft(), {
+      tooLong: this.questionTooLong(),
+      asking: this.asking(),
+    }),
   );
 
   /** False when `ordinances.apiEndpoint` is unset (intentional offline / not enabled). */

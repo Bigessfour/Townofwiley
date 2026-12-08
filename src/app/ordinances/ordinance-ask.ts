@@ -28,6 +28,14 @@ export function planOrdinanceReply(
   return endpoint.trim() ? 'ask' : 'pending';
 }
 
+/** True when the Ask button should look and behave disabled (blank, too long, or in-flight). */
+export function isOrdinanceSendDisabled(
+  draft: string,
+  options: { tooLong: boolean; asking: boolean },
+): boolean {
+  return options.tooLong || options.asking || !draft.trim();
+}
+
 export function formatOrdinanceCitation(citation: OrdinanceCitation): string {
   const authority = citation.authority.trim();
   const section = citation.section.trim();

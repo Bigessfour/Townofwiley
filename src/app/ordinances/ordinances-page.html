@@ -83,7 +83,7 @@
             <p-button
               type="submit"
               [label]="copy().send"
-              [disabled]="questionTooLong() || asking()"
+              [disabled]="sendDisabled()"
               data-testid="ordinance-send"
             />
             <p-button

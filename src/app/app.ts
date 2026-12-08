@@ -22,7 +22,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { MegaMenuItem } from 'primeng/api';
+import { MegaMenuItem, MessageService } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -33,6 +33,7 @@ import { Ripple } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
 import { filter, map, startWith } from 'rxjs';
 import { cmsNoticeFragmentId } from './cms-notice-link';
+import { shouldShowPublicCmsLoadBanner } from './cms-load-failure-ui';
 import { AppRouteLink, getAppRouteLink, normalizeAppRoutePath } from './internal-route-link';
 import {
   buildBrowserDescription,
@@ -80,6 +81,7 @@ import {
 import { buildMegaMenuItems } from './shell-nav/build-mega-menu';
 import { buildSearchKeywords } from './site-search/build-search-keywords';
 import { dedupeSearchItems } from './site-search/dedupe-search-items';
+import { planSiteSearchSubmit } from './site-search/plan-site-search-submit';
 import { scoreSearchItem } from './site-search/score-search-item';
 
 @Component({
@@ -114,6 +116,7 @@ export class App {
 
   private readonly cmsStore = inject(LocalizedCmsContentStore);
   private readonly siteLanguageService = inject(SiteLanguageService);
+  private readonly messageService = inject(MessageService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
@@ -180,6 +183,13 @@ export class App {
   protected readonly cmsContentLoadFailed = this.cmsStore.hasLoadFailed;
   protected readonly cmsLoadError = this.cmsStore.loadError;
   protected readonly cmsLoadFallbackDismissed = signal(false);
+  protected readonly showCmsLoadBanner = computed(
+    () =>
+      shouldShowPublicCmsLoadBanner({
+        hasLoadFailed: this.cmsContentLoadFailed(),
+        loadError: this.cmsLoadError(),
+      }) && !this.cmsLoadFallbackDismissed(),
+  );
   private readonly routedFragmentScrollEffect = effect(() => {
     const fragment = this.currentFragment();
 
@@ -691,19 +701,28 @@ export class App {
 
     this.searchQuery.set(query);
 
-    if (!query) {
+    const plan = planSiteSearchSubmit({
+      query,
+      firstResultHref: this.searchResults()[0]?.href,
+    });
+
+    if (plan.kind === 'help') {
       this.revealHomepageSearchHelp();
       return;
     }
 
-    const firstResult = this.searchResults()[0];
-
-    if (!firstResult) {
+    if (plan.kind === 'empty-results') {
+      this.messageService.add({
+        severity: 'info',
+        summary: this.appCopy().searchLabel,
+        detail: this.appCopy().searchEmptyState,
+        life: 5000,
+      });
       return;
     }
 
-    const [path, fragment] = firstResult.href.split('#');
-    this.router.navigate([path], { fragment: fragment || undefined });
+    const [path, fragment] = plan.href.split('#');
+    void this.router.navigate([path], { fragment: fragment || undefined });
   }
 
   /** Empty submit on the homepage can offer chips; feature pages have no `#search-panel`. */

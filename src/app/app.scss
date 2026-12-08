@@ -2838,11 +2838,11 @@ button:not(:disabled):active,
 
 .header-end-controls {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-md);
   min-width: 0;
-  flex-shrink: 0;
+  flex-shrink: 1;
   overflow: visible;
   position: relative;
   z-index: 0;
