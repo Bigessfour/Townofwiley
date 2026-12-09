@@ -118,6 +118,21 @@ describe('buildRuntimeConfigValues manifest fallbacks', () => {
     assert.equal(values.severeWeatherSignupEnabled, false);
   });
 
+  it('keeps staff media and audit URLs from the manifest even when strict', () => {
+    const values = buildRuntimeConfigValues({}, {}, { allowManifestFallbacks: false });
+    assert.match(values.cmsMediaUploadEndpoint, /lambda-url\.us-east-2\.on\.aws/);
+    assert.match(values.cmsAuditLogEndpoint, /lambda-url\.us-east-2\.on\.aws/);
+    const adminConfig = buildAdminRuntimeConfigObject(values);
+    assert.ok(adminConfig.cms?.mediaUpload?.apiEndpoint);
+    assert.ok(adminConfig.cms?.auditLog?.apiEndpoint);
+    const publicConfig = buildPublicRuntimeConfigObject(values, {
+      timestamp: '2026-01-01T00:00:00.000Z',
+      gitSha: 'abc1234',
+    });
+    assert.equal(publicConfig.cms?.mediaUpload, undefined);
+    assert.equal(publicConfig.cms?.auditLog, undefined);
+  });
+
   it('does not invent a CMS endpoint without env, secrets, or amplify_outputs', () => {
     const values = buildRuntimeConfigValues({}, {}, { allowManifestFallbacks: true });
     assert.equal(values.cmsApiEndpoint, '');

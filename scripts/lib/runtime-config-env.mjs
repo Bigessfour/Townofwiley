@@ -315,15 +315,17 @@ export function buildRuntimeConfigValues(localSecrets, env, options = {}) {
     env.ORDINANCE_API_ENDPOINT?.trim() || localSecrets.ordinances?.apiEndpoint?.trim() || '';
   const ordinancesApiKey =
     env.ORDINANCE_API_KEY?.trim() || localSecrets.ordinances?.apiKey?.trim() || '';
+  // Staff Function URLs are non-secret (Cognito JWT still required). Always fall back to
+  // the infrastructure manifest so a strict CI deploy cannot wipe /runtime-config-admin.js.
   const cmsMediaUploadEndpoint =
     env.CMS_MEDIA_UPLOAD_API_ENDPOINT?.trim() ||
     localSecrets.cms?.mediaUpload?.apiEndpoint?.trim() ||
-    (allowManifestFallbacks ? readDeployedFunctionUrl('TownOfWileyCmsMediaUpload') : '') ||
+    readDeployedFunctionUrl('TownOfWileyCmsMediaUpload') ||
     '';
   const cmsAuditLogEndpoint =
     env.CMS_AUDIT_LOG_API_ENDPOINT?.trim() ||
     localSecrets.cms?.auditLog?.apiEndpoint?.trim() ||
-    (allowManifestFallbacks ? readDeployedFunctionUrl('TownOfWileyCmsChangeNotifier') : '') ||
+    readDeployedFunctionUrl('TownOfWileyCmsChangeNotifier') ||
     '';
   const paystarMode =
     envPaystarMode === 'none'
