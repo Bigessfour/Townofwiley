@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # Apply S3 document bucket IAM inline policies for Cognito guest + Staff auth roles.
 # SSOT: infrastructure/iam/documents-*-access-policy.json
+# Roles: TowCms Cognito identity pool (account 818904800844 / profile tow).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}"
 
-: "${AWS_PROFILE:=townofwiley}"
+: "${AWS_PROFILE:=tow}"
 : "${AWS_REGION:=us-east-2}"
 export AWS_PROFILE AWS_REGION
 
-UNAUTH_ROLE="amplify-townofwiley-main-d1245-unauthRole"
-AUTH_ROLE="amplify-townofwiley-main-d1245-authRole"
+UNAUTH_ROLE="${UNAUTH_ROLE:-tow-cms-unauth-role-818904800844}"
+AUTH_ROLE="${AUTH_ROLE:-tow-cms-auth-role-818904800844}"
 
 echo "Applying documentsGuestReadAccess -> ${UNAUTH_ROLE} (profile: ${AWS_PROFILE})"
 aws iam put-role-policy \

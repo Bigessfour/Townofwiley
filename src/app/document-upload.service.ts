@@ -50,17 +50,40 @@ export class DocumentUploadService {
 
     // Use `path` (not deprecated `key`) so Amplify does not prepend `public/` to CMS keys
     // such as `documents/newsletter/...` (see Amplify resolvePrefix + STORAGE_INPUT_KEY).
+    // getUrl() only signs — it does not prove the object exists — so probe each candidate
+    // and fall through when a legacy public/documents/... key is the real location.
     const candidatePaths = this.storagePathCandidates(storageKey);
     let lastError: unknown;
     for (const path of candidatePaths) {
       try {
         const urlResult = await getUrl({ path });
-        return urlResult.url.toString();
+        const url = urlResult.url.toString();
+        if (await this.presignedObjectExists(url)) {
+          return url;
+        }
       } catch (error) {
         lastError = error;
       }
     }
-    throw lastError;
+    if (lastError) {
+      throw lastError;
+    }
+    throw new Error(`Document not found in storage for key: ${storageKey}`);
+  }
+
+  /** True when a short Range GET against a presigned URL returns an object body. */
+  private async presignedObjectExists(url: string): Promise<boolean> {
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { Range: 'bytes=0-0' },
+        cache: 'no-store',
+      });
+      // 200 full body or 206 partial content both mean the object is readable.
+      return response.ok || response.status === 206;
+    } catch {
+      return false;
+    }
   }
 
   /** Primary CMS path plus legacy Amplify `key` uploads under `public/`. */

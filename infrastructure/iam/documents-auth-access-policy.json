@@ -5,13 +5,16 @@
       "Sid": "StaffReadWriteDocumentsObjects",
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-      "Resource": "arn:aws:s3:::townofwiley-documents-storage-main/*"
+      "Resource": [
+        "arn:aws:s3:::townofwiley-documents-storage-818904800844/public/*",
+        "arn:aws:s3:::townofwiley-documents-storage-818904800844/documents/*"
+      ]
     },
     {
       "Sid": "StaffListDocumentsPrefix",
       "Effect": "Allow",
       "Action": ["s3:ListBucket"],
-      "Resource": "arn:aws:s3:::townofwiley-documents-storage-main",
+      "Resource": "arn:aws:s3:::townofwiley-documents-storage-818904800844",
       "Condition": {
         "StringLike": {
           "s3:prefix": ["", "documents/", "documents/*", "public/", "public/*"]

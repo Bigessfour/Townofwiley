@@ -324,7 +324,8 @@ export class MeetingsPage implements AfterViewInit {
       return;
     }
 
-    this.showAgendaUnavailableToast();
+    // Live CMS rows without a linked PDF still send residents to the archive.
+    this.goToMeetingDocumentsArchive();
   }
 
   protected openCalendarAgenda(item: CalendarItem): void {
@@ -333,7 +334,14 @@ export class MeetingsPage implements AfterViewInit {
       return;
     }
 
-    this.showAgendaUnavailableToast();
+    this.goToMeetingDocumentsArchive();
+  }
+
+  private goToMeetingDocumentsArchive(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    window.location.assign('/meetings#meeting-documents-archive-heading');
   }
 
   private openAgendaForEvent(eventId: string): void {

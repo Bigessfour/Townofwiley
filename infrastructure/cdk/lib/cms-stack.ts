@@ -169,12 +169,14 @@ export class CmsStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
-    // Amplify Storage-style paths used by Amplify JS Storage + legacy keys under public/
+    // Amplify Storage-style paths (public/protected/private) plus CMS clerk uploads under
+    // documents/ (newsletters, meeting agendas — see DocumentUploadService).
     authenticatedRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
         resources: [
           this.documentsBucket.arnForObjects('public/*'),
+          this.documentsBucket.arnForObjects('documents/*'),
           this.documentsBucket.arnForObjects('protected/${cognito-identity.amazonaws.com:sub}/*'),
           this.documentsBucket.arnForObjects('private/${cognito-identity.amazonaws.com:sub}/*'),
         ],
@@ -189,6 +191,8 @@ export class CmsStack extends cdk.Stack {
             's3:prefix': [
               'public/',
               'public/*',
+              'documents/',
+              'documents/*',
               'protected/${cognito-identity.amazonaws.com:sub}/',
               'protected/${cognito-identity.amazonaws.com:sub}/*',
               'private/${cognito-identity.amazonaws.com:sub}/',

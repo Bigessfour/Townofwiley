@@ -132,7 +132,7 @@ describe('meetings page helpers', () => {
         schedule: 'Fallback schedule',
         format: 'Fallback format',
         location: 'Fallback location',
-        agendaPdfHref: '/meetings',
+        agendaPdfHref: '/meetings#meeting-documents-archive-heading',
         agendaButtonLabel: 'View agenda PDFs',
         hasLinkedAgenda: false,
       },

@@ -84,7 +84,8 @@ export interface CalendarViewCopy {
   calendarAgendaLinkedActionLabel: string;
 }
 
-const DEFAULT_AGENDA_HREF = '/meetings';
+/** Fallback when a meeting row has no linked PublicDocument yet. */
+const DEFAULT_AGENDA_HREF = '/meetings#meeting-documents-archive-heading';
 
 export function buildMeetingItems(
   liveEvents: CmsCalendarEvent[],
