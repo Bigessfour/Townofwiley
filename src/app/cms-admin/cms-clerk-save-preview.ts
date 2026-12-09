@@ -65,3 +65,28 @@ export function buildClerkSavePreviewLines(
 
   return lines;
 }
+
+/** Clerk-facing outcome after save — never claim “on the website” for drafts or hidden rows. */
+export function describeClerkSaveVisibility(
+  formValues: Readonly<Record<string, string | boolean>>,
+): string {
+  const status =
+    typeof formValues['publishStatus'] === 'string'
+      ? formValues['publishStatus'].trim().toLowerCase()
+      : '';
+  if (status === 'draft') {
+    return 'Saved as a draft — only staff preview can see it.';
+  }
+  if (formValues['active'] === false) {
+    return 'Saved and hidden from the public website.';
+  }
+  const publishAt =
+    typeof formValues['publishAt'] === 'string' ? formValues['publishAt'].trim() : '';
+  if (publishAt) {
+    const when = Date.parse(publishAt);
+    if (!Number.isNaN(when) && when > Date.now()) {
+      return `Saved and scheduled — public after ${publishAt}.`;
+    }
+  }
+  return 'Saved — it usually appears on the public website within about one minute.';
+}

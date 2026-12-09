@@ -119,8 +119,12 @@ export class AdminLoginComponent {
   }
 
   protected async submitSignIn(): Promise<void> {
-    if (this.signInForm.invalid || this.submitting()) {
+    if (this.submitting()) {
+      return;
+    }
+    if (this.signInForm.invalid) {
       this.signInForm.markAllAsTouched();
+      this.loadError.set(this.signInValidationMessage());
       this.cdr.markForCheck();
       return;
     }
@@ -217,6 +221,21 @@ export class AdminLoginComponent {
       this.submitting.set(false);
       this.cdr.markForCheck();
     }
+  }
+
+  private signInValidationMessage(): string {
+    const email = this.signInForm.controls.email;
+    const password = this.signInForm.controls.password;
+    if (email.hasError('required') || password.hasError('required')) {
+      return 'Enter your staff email and password.';
+    }
+    if (email.hasError('email')) {
+      return 'Enter a valid email address.';
+    }
+    if (password.hasError('minlength')) {
+      return 'Password must be at least 8 characters.';
+    }
+    return 'Check the email and password fields, then try again.';
   }
 
   private async navigateAfterSignIn(): Promise<void> {

@@ -12,11 +12,7 @@ import { CloudFrontClient, CreateInvalidationCommand } from '@aws-sdk/client-clo
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
-import {
-    buildStorageKey,
-    resolveBucketForKey,
-    resolveSectionRule,
-} from './cms-media-lib.mjs';
+import { buildStorageKey, resolveBucketForKey, resolveSectionRule } from './cms-media-lib.mjs';
 
 const CF_DISTRIBUTION_ID = process.env.CF_DISTRIBUTION_ID ?? 'E19PUUL2H76CZA';
 const STAFF_GROUP = process.env.STAFF_GROUP ?? 'Staff';
@@ -27,6 +23,11 @@ const PUBLIC_SITE_ORIGIN = (process.env.PUBLIC_SITE_ORIGIN ?? 'https://townofwil
   '',
 );
 const PRESIGN_TTL_SECONDS = Number.parseInt(process.env.PRESIGN_TTL_SECONDS ?? '900', 10);
+/** Max upload size enforced on the signed PUT (bytes). */
+const MAX_UPLOAD_BYTES = Number.parseInt(
+  process.env.MAX_UPLOAD_BYTES ?? String(10 * 1024 * 1024),
+  10,
+);
 
 const s3 = new S3Client({});
 const cloudfront = new CloudFrontClient({});
@@ -136,10 +137,20 @@ async function assertStaff(event) {
   }
 }
 
-export async function createPresignedUpload({ sectionId, fileName, contentType }) {
-  const normalizedType = String(contentType ?? '').trim().toLowerCase();
+export async function createPresignedUpload({ sectionId, fileName, contentType, contentLength }) {
+  const normalizedType = String(contentType ?? '')
+    .trim()
+    .toLowerCase();
   if (!ALLOWED_CONTENT_TYPES.has(normalizedType)) {
     throw new Error(`Unsupported content type: ${contentType || '(missing)'}`);
+  }
+
+  const length = Number(contentLength);
+  if (!Number.isFinite(length) || length <= 0) {
+    throw new Error('contentLength is required and must be a positive number of bytes.');
+  }
+  if (length > MAX_UPLOAD_BYTES) {
+    throw new Error(`File too large. Maximum upload size is ${MAX_UPLOAD_BYTES} bytes.`);
   }
 
   const rule = resolveSectionRule(sectionId);
@@ -150,6 +161,7 @@ export async function createPresignedUpload({ sectionId, fileName, contentType }
     Bucket: bucket,
     Key: storageKey,
     ContentType: normalizedType,
+    ContentLength: length,
     Metadata: {
       sectionid: rule.sectionId,
       originalname: String(fileName ?? '').slice(0, 200),
@@ -158,9 +170,7 @@ export async function createPresignedUpload({ sectionId, fileName, contentType }
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: PRESIGN_TTL_SECONDS });
 
-  const publicUrl = rule.usePublicSiteUrl
-    ? `${PUBLIC_SITE_ORIGIN}/${storageKey}`
-    : undefined;
+  const publicUrl = rule.usePublicSiteUrl ? `${PUBLIC_SITE_ORIGIN}/${storageKey}` : undefined;
 
   return {
     storageKey,
@@ -173,7 +183,9 @@ export async function createPresignedUpload({ sectionId, fileName, contentType }
 }
 
 export async function invalidateCloudFrontPaths(paths) {
-  const uniquePaths = [...new Set((paths ?? []).map((path) => String(path).trim()).filter(Boolean))];
+  const uniquePaths = [
+    ...new Set((paths ?? []).map((path) => String(path).trim()).filter(Boolean)),
+  ];
   if (!CF_DISTRIBUTION_ID || uniquePaths.length === 0) {
     return null;
   }
@@ -248,6 +260,7 @@ export async function handler(event) {
         sectionId: body.sectionId,
         fileName: body.fileName,
         contentType: body.contentType,
+        contentLength: body.contentLength ?? body.fileSize,
       });
       return jsonResponse(200, result, origin);
     }

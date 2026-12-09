@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   effect,
+  HostListener,
   inject,
   input,
   OnInit,
@@ -58,7 +59,7 @@ import type { ClerkRecordEditorOptions } from './cms-clerk-record-editor-options
 import { clerkUploadImagePreviewUrl, resolveClerkUploadFieldValue } from './cms-clerk-upload-field';
 import { CMS_SINGLETON_MODELS, cmsRecordSummaryLabel } from './cms-model-admin-fields';
 import { cmsOrderedEditorConfig, type CmsOrderedEditorConfig } from './cms-model-inventory';
-import { buildClerkSavePreviewLines } from './cms-clerk-save-preview';
+import { buildClerkSavePreviewLines, describeClerkSaveVisibility } from './cms-clerk-save-preview';
 import {
   clerkFormSectionTrack,
   clerkFormSections,
@@ -212,7 +213,8 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     if (!config) {
       return [];
     }
-    let items = this.visibleRecords().filter((record) => record['active'] !== false);
+    // Keep hidden rows so clerks can turn “Show on website” back on.
+    let items = [...this.visibleRecords()];
     if (config.groupField) {
       const groupValue = this.formValues()[config.groupField];
       const group = typeof groupValue === 'string' ? groupValue.trim() : '';
@@ -220,9 +222,14 @@ export class CmsClerkRecordEditorComponent implements OnInit {
         items = items.filter((record) => String(record[config.groupField!] ?? '') === group);
       }
     }
-    return [...items].sort(
-      (left, right) => Number(left[config.sortField] ?? 0) - Number(right[config.sortField] ?? 0),
-    );
+    return items.sort((left, right) => {
+      const leftHidden = left['active'] === false ? 1 : 0;
+      const rightHidden = right['active'] === false ? 1 : 0;
+      if (leftHidden !== rightHidden) {
+        return leftHidden - rightHidden;
+      }
+      return Number(left[config.sortField] ?? 0) - Number(right[config.sortField] ?? 0);
+    });
   });
 
   protected readonly orderedPreviewLines = computed(() => {
@@ -230,8 +237,10 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     if (!config) {
       return [];
     }
+    // Public-order preview: active rows only (hidden rows remain editable in the order list).
     return this.orderedRecords()
-      .map((record) => this.orderedItemLabel(record))
+      .filter((record) => record['active'] !== false)
+      .map((record) => this.orderedPublicPreviewLabel(record))
       .filter(Boolean);
   });
 
@@ -296,9 +305,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       return this.editingId() ? 'Edit this item' : 'Add a new item';
     }
     if (active.id === 'update-leadership') {
-      return this.editingId()
-        ? 'Edit this name on the website'
-        : 'Add a new name to the list';
+      return this.editingId() ? 'Edit this name on the website' : 'Add a new name to the list';
     }
     return this.editingId() ? 'Edit this saved entry' : 'Add a new entry';
   });
@@ -509,7 +516,14 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       return;
     }
 
-    const sectionId = field.uploadSectionId ?? 'cms-uploads';
+    const sectionId = field.uploadSectionId?.trim();
+    if (!sectionId) {
+      this.fileUploadError.set(
+        'This upload field is missing a section id. Ask IT to fix the form configuration.',
+      );
+      inputEl.value = '';
+      return;
+    }
     this.fileUploadingField.set(field.name);
     try {
       const uploaded = await this.documentUploads.uploadDocument(file, sectionId);
@@ -539,6 +553,10 @@ export class CmsClerkRecordEditorComponent implements OnInit {
   }
 
   protected startNewRecord(): void {
+    if (this.isFormDirty() && !window.confirm('Discard unsaved changes and start a new entry?')) {
+      return;
+    }
+
     const preservedGroupId =
       this.isLeadershipTask() && typeof this.formValues()['groupId'] === 'string'
         ? this.formValues()['groupId']
@@ -568,6 +586,13 @@ export class CmsClerkRecordEditorComponent implements OnInit {
   protected editRecord(record: Record<string, unknown>): void {
     const id = record['id'];
     if (typeof id !== 'string') {
+      return;
+    }
+    if (
+      this.isFormDirty() &&
+      this.editingId() !== id &&
+      !window.confirm('Discard unsaved changes and open this item?')
+    ) {
       return;
     }
     this.editingId.set(id);
@@ -600,6 +625,11 @@ export class CmsClerkRecordEditorComponent implements OnInit {
   }
 
   protected orderedItemLabel(record: Record<string, unknown>): string {
+    return this.recordVisibilityLabel(record, this.orderedPublicPreviewLabel(record));
+  }
+
+  /** Label for the public-order preview (no Hidden/Draft suffix). */
+  protected orderedPublicPreviewLabel(record: Record<string, unknown>): string {
     const config = this.orderedConfig();
     if (!config) {
       return this.recordLabel(record);
@@ -611,6 +641,18 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       return `${prefix}: ${preview}`;
     }
     return preview || prefix || this.recordLabel(record);
+  }
+
+  protected editActionLabel(record: Record<string, unknown>): string {
+    return `Edit ${this.orderedItemLabel(record)}`;
+  }
+
+  protected pickerRecordLabel(record: Record<string, unknown>): string {
+    return this.recordVisibilityLabel(record, this.recordLabel(record));
+  }
+
+  protected pickerEditActionLabel(record: Record<string, unknown>): string {
+    return `Edit ${this.pickerRecordLabel(record)}`;
   }
 
   protected updateLeadershipInsertPosition(value: string): void {
@@ -766,26 +808,21 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       }
 
       const savedFormSnapshot = { ...this.formValues() };
-      const liveLink = buildClerkTaskLiveLink({
-        taskId: active.id,
-        savedId,
-        formValues: savedFormSnapshot,
-      });
-      const verifySuffix = liveLink
-        ? `Use the button below to verify on the live site after the public copy updates (usually within about one minute). Direct link: ${liveLink}`
-        : 'Use the button below to verify on the live site after the public copy updates (usually within about one minute).';
-      this.submitResult.set(`Saved. ${verifySuffix}`);
-      const savedLabel = this.editingId()
-        ? this.recordLabel({ id: savedId, ...this.formValues() })
-        : this.recordLabel({ id: savedId, ...input });
-      this.showSavedToast(savedLabel);
+      const visibility = describeClerkSaveVisibility(savedFormSnapshot);
+      const savedLabel = this.recordLabel({ id: savedId, ...savedFormSnapshot });
+      this.showSavedToast(savedLabel, visibility);
       this.messages.add({
         severity: 'info',
-        summary: 'Saved to the website database',
-        detail:
-          'Your change is saved. It usually appears on the public website within about one minute — instant updates are not expected. Use See on website and refresh normally to check.',
+        summary: 'Saved',
+        detail: `${visibility} Residents may need a normal refresh; wait about a minute for the public copy.`,
         life: 12_000,
       });
+
+      // Clear dirty state before reload so editRecord() does not prompt to discard,
+      // and so applyLoadedRecordSelection can select the same id without a confirm.
+      this.editingId.set(savedId);
+      this.commitFormValues(savedFormSnapshot, true);
+
       await this.cmsStore.forceLiveRefresh();
       await this.loadRecords(active.id);
 
@@ -793,13 +830,26 @@ export class CmsClerkRecordEditorComponent implements OnInit {
         await this.applyLeadershipInsertOrder(savedId, insertIndex);
       }
 
-      if (!this.isSingleton()) {
-        this.startNewRecord();
+      // Stay on the saved record so clerks do not re-create a duplicate published entry.
+      const savedRecord = this.records().find((record) => String(record['id'] ?? '') === savedId);
+      if (savedRecord) {
+        this.editingId.set(savedId);
+        this.commitFormValues(recordToFormValues(this.fields(), savedRecord), true);
+      } else if (!this.isSingleton()) {
+        this.editingId.set(savedId);
+        this.commitFormValues(savedFormSnapshot, true);
       }
 
-      // startNewRecord (called above) clears lastSavedId/lastSavedFormValues so a brand-new form
-      // starts clean — but we want the post-save "See on live site" button to still target the
-      // just-saved record until the clerk clicks Add another or switches tasks.
+      // Set after loadRecords/editRecord — those paths clear submitResult.
+      const liveLink = buildClerkTaskLiveLink({
+        taskId: active.id,
+        savedId,
+        formValues: savedFormSnapshot,
+      });
+      const verifySuffix = liveLink
+        ? `Use the button below to check: ${liveLink}`
+        : 'Use the button below to check the public page.';
+      this.submitResult.set(`Saved. ${visibility} ${verifySuffix}`);
       this.lastSavedId.set(savedId);
       this.lastSavedFormValues.set(savedFormSnapshot);
     } catch (err: unknown) {
@@ -872,10 +922,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     return id === OFFICIAL_CONTACT_ID_TOWN_INFORMATION || id === OFFICIAL_CONTACT_ID_CITY_CLERK;
   }
 
-  private commitFormValues(
-    values: Record<string, string | boolean>,
-    resetBaseline: boolean,
-  ): void {
+  private commitFormValues(values: Record<string, string | boolean>, resetBaseline: boolean): void {
     this.formValues.set(values);
     if (resetBaseline) {
       this.baselineFormValues.set({ ...values });
@@ -928,8 +975,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     }
     const autoId = options.autoEditRecordId;
     if (autoId) {
-      const found =
-        visible.find((record) => String(record['id'] ?? '') === autoId) ?? visible[0];
+      const found = visible.find((record) => String(record['id'] ?? '') === autoId) ?? visible[0];
       if (found) {
         this.editRecord(found);
       }
@@ -940,12 +986,40 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     }
   }
 
-  private showSavedToast(itemLabel: string): void {
+  private showSavedToast(itemLabel: string, visibility = 'Saved to the website database.'): void {
     this.messages.add({
       severity: 'success',
-      summary: `✅ ${itemLabel} saved successfully and visible on website`,
+      summary: `✅ ${itemLabel} saved`,
+      detail: visibility,
       life: 5_000,
     });
+  }
+
+  private recordVisibilityLabel(record: Record<string, unknown>, base: string): string {
+    const status =
+      typeof record['publishStatus'] === 'string'
+        ? record['publishStatus'].trim().toLowerCase()
+        : '';
+    if (status === 'draft') {
+      return `${base} (Draft)`;
+    }
+    if (record['active'] === false) {
+      return `${base} (Hidden)`;
+    }
+    return base;
+  }
+
+  private isFormDirty(): boolean {
+    return JSON.stringify(this.formValues()) !== JSON.stringify(this.baselineFormValues());
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.isFormDirty()) {
+      return;
+    }
+    event.preventDefault();
+    event.returnValue = '';
   }
 
   /**

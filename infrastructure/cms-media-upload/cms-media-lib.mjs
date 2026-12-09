@@ -36,17 +36,13 @@ export function sanitizeUploadFileName(originalName) {
 }
 
 export function resolveSectionRule(sectionId) {
-  const normalized = String(sectionId ?? '').trim() || 'cms-uploads';
-  if (SECTION_RULES[normalized]) {
-    return { sectionId: normalized, ...SECTION_RULES[normalized] };
+  const normalized = String(sectionId ?? '').trim();
+  if (!SECTION_RULES[normalized]) {
+    throw new Error(
+      `Unsupported upload section: ${sectionId || '(missing)'}. Allowed: ${Object.keys(SECTION_RULES).join(', ')}`,
+    );
   }
-  return {
-    sectionId: normalized,
-    bucket: DOCUMENTS_BUCKET,
-    keyPrefix: `documents/${normalized}`,
-    cfPaths: [],
-    usePublicSiteUrl: false,
-  };
+  return { sectionId: normalized, ...SECTION_RULES[normalized] };
 }
 
 export function buildStorageKey(sectionId, fileName) {

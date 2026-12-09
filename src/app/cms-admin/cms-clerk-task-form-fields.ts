@@ -106,13 +106,13 @@ export const CLERK_TASK_FORM_FIELDS: Record<ClerkCmsTaskId, ClerkFormFieldDefini
         { value: 'published', label: 'Published (visible when Show on website is on)' },
         { value: 'draft', label: 'Draft (hidden from public site)' },
       ],
-      help: 'Draft stays off the public site even if Show on website is checked. Requires AppSync schema with publishStatus.',
+      help: 'Draft stays off the public site even if Show on website is checked. New notices start as Draft — choose Published when ready.',
     },
     {
       name: 'publishAt',
       label: 'Publish after (optional)',
       type: 'datetime',
-      help: 'When set, the notice appears only after this date/time. Leave blank to publish immediately.',
+      help: 'When set, the notice appears only after this date/time. Leave blank to publish immediately once status is Published.',
     },
     { name: 'active', label: 'Show on website', type: 'checkbox' },
   ],
@@ -413,7 +413,9 @@ export function defaultDynamicFormValues(
   const values: Record<string, string | boolean> = {};
   for (const field of fields) {
     if (field.type === 'checkbox') {
-      values[field.name] = true;
+      // New notices stay off the public site until the clerk opts in.
+      values[field.name] =
+        options?.taskId === 'post-notice' && field.name === 'active' ? false : true;
       continue;
     }
     if (field.name === 'townName') {
@@ -425,7 +427,7 @@ export function defaultDynamicFormValues(
       continue;
     }
     if (options?.taskId === 'post-notice' && field.name === 'publishStatus') {
-      values[field.name] = 'published';
+      values[field.name] = 'draft';
       continue;
     }
     if (field.name === 'groupId') {

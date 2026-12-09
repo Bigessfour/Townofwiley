@@ -20,6 +20,7 @@ PUBLIC_CMS_CORE_QUERY = """query GetPublicCmsCoreContent {
   listAnnouncements(filter: { and: [{ active: { eq: true } }] }, limit: 50) {
     items {
       id title date detail announcementKind attachmentKey priority imageUrl active
+      publishStatus publishAt
     }
   }
   listEvents(filter: { and: [{ active: { eq: true } }] }, limit: 50) {
@@ -102,10 +103,45 @@ def post_graphql(*, endpoint: str, api_key: str, query: str) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+def _clean_text(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def announcement_is_publicly_visible(
+    record: dict[str, Any], *, now: datetime | None = None
+) -> bool:
+    """Match the public site rule: active drafts and future publishAt stay off the CDN."""
+    if record.get("active") is False:
+        return False
+    status = (_clean_text(record.get("publishStatus")) or "published").lower()
+    if status == "draft":
+        return False
+    publish_at = _clean_text(record.get("publishAt"))
+    if not publish_at:
+        return True
+    try:
+        when = datetime.fromisoformat(publish_at.replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    current = now or datetime.now(tz=UTC)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    return when <= current
+
+
+def alert_banner_is_publicly_visible(record: dict[str, Any]) -> bool:
+    return bool(record.get("enabled"))
+
+
 def build_snapshot(
     core_data: dict[str, Any], extended_data: dict[str, Any], *, build_sha: str | None
 ) -> dict[str, Any]:
     saved_at = datetime.now(tz=UTC).isoformat().replace("+00:00", "Z")
+    notice_items = (core_data.get("listAnnouncements") or {}).get("items") or []
+    alert_items = (core_data.get("listAlertBanners") or {}).get("items") or []
     return {
         "version": 1,
         "savedAt": saved_at,
@@ -113,9 +149,16 @@ def build_snapshot(
         "siteSettings": (core_data.get("listSiteSettings") or {}).get("items", [None])[
             0
         ],
-        "alertBannerRecords": (core_data.get("listAlertBanners") or {}).get("items")
-        or [],
-        "noticeRecords": (core_data.get("listAnnouncements") or {}).get("items") or [],
+        "alertBannerRecords": [
+            item
+            for item in alert_items
+            if isinstance(item, dict) and alert_banner_is_publicly_visible(item)
+        ],
+        "noticeRecords": [
+            item
+            for item in notice_items
+            if isinstance(item, dict) and announcement_is_publicly_visible(item)
+        ],
         "eventRecords": (core_data.get("listEvents") or {}).get("items") or [],
         "contactRecords": (core_data.get("listOfficialContacts") or {}).get("items")
         or [],
