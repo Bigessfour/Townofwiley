@@ -185,7 +185,7 @@ If upload fails, use **Test CMS Connection** on `/admin` (Advanced) or call Town
 
 Use this for closures, reminders, utility updates, and general public notices.
 
-1. Open **https://townofwiley.gov/admin** and use **Post news or notice** → **Edit content** (or open **Announcement** in AppSync Queries `j7b2x3sh…` if IT directed you there).
+1. Open **https://townofwiley.gov/admin** and use **Post news or notice** → **Edit content** (or open **Announcement** in AppSync Queries `okoh3v23…` if IT directed you there).
 2. Click **Announcement** in the left sidebar.
 3. Click **Create announcement** (top-right button).
 4. Fill in **title** — keep it short and clear, like a headline.
@@ -483,7 +483,7 @@ Run these in order. The first failing step identifies the root cause. Most repor
 
    ```
    aws cloudfront create-invalidation \
-     --distribution-id E1NZ3XCY5CYR1J \
+     --distribution-id E19PUUL2H76CZA \
      --paths "/index.html" "/runtime-config.js"
    ```
 

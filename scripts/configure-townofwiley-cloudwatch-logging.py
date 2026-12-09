@@ -494,7 +494,14 @@ def main() -> int:
     if args.dry_run:
         print("  mode: dry-run")
 
-    if args.appsync_cache_only or args.enable_appsync_cache:
+    wants_cache = (args.appsync_cache_only or args.enable_appsync_cache) and not args.skip_appsync_cache
+    if (args.appsync_cache_only or args.enable_appsync_cache) and args.skip_appsync_cache:
+        print("  appsync cache skipped (--skip-appsync-cache overrides enable)")
+    if args.appsync_cache_only and not wants_cache:
+        print("\nDone.")
+        return 0
+
+    if wants_cache:
         print(
             f"  appsync cache -> {args.appsync_api_id} (TTL {args.appsync_cache_ttl}s)"
         )
@@ -564,9 +571,9 @@ def main() -> int:
                 dry_run=args.dry_run,
             )
 
-    if not args.skip_alarms:
-        if args.skip_notifications:
-            raise SystemExit("Alarms need an SNS topic. Omit --skip-notifications or pass --skip-alarms.")
+    if args.skip_notifications and not args.skip_alarms:
+        print("  alarms skipped because --skip-notifications is set")
+    elif not args.skip_alarms:
         for function in manifest.get("lambdaFunctions", []):
             function_name = str(function.get("functionName", "")).strip()
             region = str(function.get("region", primary_region))

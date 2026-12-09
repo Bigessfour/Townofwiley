@@ -28,10 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
-from _deploy_lambda_url import (  # noqa: E402
-    ensure_handler_only_function_url_cors,
-    ensure_none_auth_function_url_public_access,
-)
+from _deploy_lambda_url import ensure_handler_only_function_url_cors  # noqa: E402
 
 SECRETS_PATH = REPO_ROOT / "secrets" / "local" / "user-secrets.json"
 BACKEND_DIR = REPO_ROOT / "infrastructure" / "nws-weather-proxy"
@@ -310,8 +307,6 @@ def main() -> None:
 
     print("Ensuring Function URL uses handler-only CORS (empty AllowOrigins) …")
     function_url = ensure_handler_only_function_url_cors(function_name, region, run_aws)
-    print("Ensuring Function URL public invoke permissions …")
-    ensure_none_auth_function_url_public_access(function_name, region, run_aws)
 
     print(f"Function URL: {function_url}")
 

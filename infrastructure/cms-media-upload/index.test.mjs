@@ -12,7 +12,7 @@ test('sanitizeUploadFileName normalizes unsafe characters', () => {
 
 test('hero section targets static site bucket and public URL path', () => {
   const rule = resolveSectionRule('cms-uploads/hero');
-  assert.equal(rule.bucket, 'townofwiley-static-site');
+  assert.equal(rule.bucket, 'townofwiley-static-site-818904800844');
   assert.equal(rule.keyPrefix, 'media/cms/hero');
   assert.ok(rule.cfPaths.includes('/media/cms/hero/*'));
 });
