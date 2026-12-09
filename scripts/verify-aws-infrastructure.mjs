@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Verify live AWS resources against infrastructure/aws-infrastructure.manifest.json (SSOT).
- * Cross-platform (Windows/macOS/Linux). Requires AWS CLI v2 and credentials for account 570912405222.
+ * Cross-platform (Windows/macOS/Linux). Requires AWS CLI v2 and credentials for
+ * Town account 818904800844 (profile tow). See infrastructure/town-aws-account.json.
  *
  * Usage:
- *   AWS_PROFILE=townofwiley AWS_REGION=us-east-2 npm run verify:aws-infra
+ *   AWS_PROFILE=tow AWS_REGION=us-east-2 npm run verify:aws-infra
  *   npm run verify:aws-infra -- --skip-s3
  *
  * Docs: docs/AWS_INFRASTRUCTURE_SOT.md
@@ -218,7 +219,7 @@ try {
   console.log(`Caller account: ${account}`);
   if (account !== manifest.accountId) {
     fail(
-      `Wrong AWS account ${account} (expected ${manifest.accountId}). Set AWS_PROFILE=townofwiley.`,
+      `Wrong AWS account ${account} (expected ${manifest.accountId}). Set AWS_PROFILE=tow.`,
     );
   } else {
     pass(`Account ${manifest.accountId}`);

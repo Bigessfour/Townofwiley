@@ -2,12 +2,13 @@
 
 **AWS accounts (do not confuse them):**
 
-| Account ID         | Organization                                                       |
-| ------------------ | ------------------------------------------------------------------ |
-| **`570912405222`** | **Town of Wiley** — site, Lambdas, IAM user **`copilot`**, Amplify |
-| **`388691194728`** | **Code Platoon** — separate training/personal AWS usage            |
+| Account ID         | Organization                                                               |
+| ------------------ | -------------------------------------------------------------------------- |
+| **`818904800844`** | **Town of Wiley (official)** — site, CMS, Lambdas; CLI profile **`tow`**   |
+| **`570912405222`** | **Steve personal (legacy)** — pre-cutover hosting; do not deploy Town here |
+| **`388691194728`** | **Code Platoon** — separate training AWS usage                             |
 
-Town of Wiley workloads and IAM user **`copilot`** live only in **`570912405222`**.
+Town of Wiley production workloads live only in **`818904800844`** (see `infrastructure/town-aws-account.json`).
 
 ## Cognito guest role — public document PDF read (newsletter, meeting agendas)
 
