@@ -18,6 +18,8 @@
   },
   "storage": {
     "bucket": "townofwiley-documents-storage-818904800844",
+    "publicDocumentsPathPrefix": "/documents/",
+    "publicDocumentsNote": "CloudFront behavior /documents/* → documents bucket (OAC). Prefer same-origin URLs over Cognito-signed S3 hosts.",
     "region": "us-east-2"
   },
   "hosting": {

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { getUrl, list, remove, uploadData } from '@aws-amplify/storage';
 import { ensureAdminRuntimeConfigLoaded, readAdminRuntimeConfig } from './admin-runtime-config';
+import { cmsStorageKeyToPublicUrl } from './cms-document-public-url';
 import { isDurablePublicHeroImageUrl, isEphemeralCmsAssetUrl } from './cms-public-asset-url';
 import { StaffAuthService } from './auth/staff-auth.service';
 
@@ -48,22 +49,43 @@ export class DocumentUploadService {
       return href;
     }
 
-    // Use `path` (not deprecated `key`) so Amplify does not prepend `public/` to CMS keys
-    // such as `documents/newsletter/...` (see Amplify resolvePrefix + STORAGE_INPUT_KEY).
-    // getUrl() only signs — it does not prove the object exists — so probe each candidate
-    // and fall through when a legacy public/documents/... key is the real location.
+    // Prefer same-origin CloudFront (/documents/…) — durable, works with the service worker,
+    // no Cognito Identity or *.s3.us-east-2.amazonaws.com dependency for residents.
+    const publicUrl = cmsStorageKeyToPublicUrl(storageKey);
+    if (publicUrl) {
+      const publicProbe = await this.probeObjectUrl(publicUrl);
+      if (publicProbe === 'exists' || publicProbe === 'unknown') {
+        return publicUrl;
+      }
+    }
+
+    // Fallback: Cognito Identity signed GetObject (aws-amplify/storage client — not Amplify Hosting).
+    // Use `path` (not deprecated `key`) so the client does not prepend `public/` to CMS keys.
     const candidatePaths = this.storagePathCandidates(storageKey);
     let lastError: unknown;
+    let firstUnknownUrl: string | null = null;
     for (const path of candidatePaths) {
       try {
         const urlResult = await getUrl({ path });
         const url = urlResult.url.toString();
-        if (await this.presignedObjectExists(url)) {
+        const probe = await this.probeObjectUrl(url);
+        if (probe === 'exists') {
           return url;
+        }
+        if (probe === 'unknown' && !firstUnknownUrl) {
+          // Gateway/proxy/SW timeouts (often 504) are not proof the object is missing.
+          firstUnknownUrl = url;
         }
       } catch (error) {
         lastError = error;
       }
+    }
+    if (firstUnknownUrl) {
+      return firstUnknownUrl;
+    }
+    // Last resort: still return same-origin URL when we have one (open may work even if probe failed).
+    if (publicUrl) {
+      return publicUrl;
     }
     if (lastError) {
       throw lastError;
@@ -71,18 +93,33 @@ export class DocumentUploadService {
     throw new Error(`Document not found in storage for key: ${storageKey}`);
   }
 
-  /** True when a short Range GET against a presigned URL returns an object body. */
-  private async presignedObjectExists(url: string): Promise<boolean> {
+  /**
+   * Range-probe a document URL (CloudFront same-origin or Cognito-signed S3).
+   * - exists: 200/206 with a non-HTML body (SPA error pages must not count as PDFs)
+   * - missing: 403/404 or HTML fallback from CloudFront custom errors
+   * - unknown: network / 5xx — do not treat as missing
+   */
+  private async probeObjectUrl(url: string): Promise<'exists' | 'missing' | 'unknown'> {
     try {
       const response = await fetch(url, {
         method: 'GET',
         headers: { Range: 'bytes=0-0' },
         cache: 'no-store',
       });
-      // 200 full body or 206 partial content both mean the object is readable.
-      return response.ok || response.status === 206;
+      if (response.ok || response.status === 206) {
+        const contentType = (response.headers.get('content-type') || '').toLowerCase();
+        if (contentType.includes('text/html')) {
+          // Distribution SPA custom error (403/404 → index.html) — treat as missing at this path.
+          return 'missing';
+        }
+        return 'exists';
+      }
+      if (response.status === 403 || response.status === 404) {
+        return 'missing';
+      }
+      return 'unknown';
     } catch {
-      return false;
+      return 'unknown';
     }
   }
 

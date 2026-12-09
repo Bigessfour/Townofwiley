@@ -2,6 +2,10 @@
 
 This guide is written for the Town Clerk or any staff member who manages the Wiley website. No technical knowledge is needed. Every step is explained exactly as written.
 
+**Day-to-day task steps (recommended):** [clerk-cms-task-guide.md](./clerk-cms-task-guide.md) — numbered directions for every task card on `/admin` (notices, meetings, PDFs, Contact page, emergency banner, and more). Printable PDF: [clerk-cms-task-guide.pdf](./clerk-cms-task-guide.pdf).
+
+**Practice checklist (new staff):** [paige-cms-onboarding.md](./paige-cms-onboarding.md) · **Desk card:** [clerk-desk-reference.md](./clerk-desk-reference.md)
+
 **Technical map (for IT or training):** see [CMS-MODEL-ROUTE-MATRIX.md](./CMS-MODEL-ROUTE-MATRIX.md) for which Studio models feed which pages, and [CMS-STUDIO-OPERATIONS-CHECKLIST.md](./CMS-STUDIO-OPERATIONS-CHECKLIST.md) for AWS-side checks.
 
 **Verify CMS is working (Studio + website):** follow [CMS-VERIFY-STUDIO.md](./CMS-VERIFY-STUDIO.md) — about five minutes, no code required.
@@ -36,7 +40,7 @@ Bookmark this page first: https://townofwiley.gov/admin
 
 The admin page is a **task hub** in plain English: pick what you want to change, click **Edit content**, save in the **on-page form**, then **See on website** and hard-refresh. It also has document publishing help, resident message review, and optional file uploads. **Clerk screens are English only**; the public site stays bilingual — fill Spanish fields in the editor when they appear.
 
-Quick reference: [clerk-desk-reference.md](./clerk-desk-reference.md)
+Quick reference: [clerk-desk-reference.md](./clerk-desk-reference.md) · Step-by-step tasks: [clerk-cms-task-guide.md](./clerk-cms-task-guide.md)
 
 ### Step 4 — IT only: AppSync Queries console (optional bookmark)
 
@@ -112,18 +116,18 @@ Some features—utility bill pay links, weather signup, chatbot—are controlled
 
 Every piece of content on the website lives in one of these CMS models. On `/admin`, each task card opens the matching model in the **Edit content** form.
 
-| What you are updating                                            | Model / task on `/admin`                                                                                                            |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Homepage title, welcome text, and hero photo                     | `SiteSettings` — **Change homepage photo or welcome text**                                                                          |
-| Emergency banner shown at the top of the homepage                | `AlertBanner` — **Turn on emergency banner**                                                                                        |
-| Public notices, closures, and general announcements              | `Announcement` — **Post news or notice**                                                                                            |
-| Meetings, hearings, and calendar events                          | `Event` — **Add meeting or event**                                                                                                  |
-| Town Hall intro text and staff mailto links on `/contact`        | `OfficialContact` — **Update Town Hall or clerk contact**                                                                           |
-| Mayor/Council list and administration roster lines on `/contact` | `LeadershipRosterEntry` — **Update mayor and council list**                                                                         |
-| Business directory listings                                      | `Business` — **Update business directory**                                                                                          |
-| Meeting agendas and approved minutes (PDF on `/meetings`)        | `PublicDocument` — **Upload a meeting agenda or packet** / document publishing section                                              |
-| External news links shown on the /news page                      | `ExternalNewsLink` — **Add outside news link**                                                                                      |
-| Navigation labels, headings, Quick Tasks text                    | `SiteCopy` — **Edit navigation labels, headings, and Quick Tasks text**                                                             |
+| What you are updating                                            | Model / task on `/admin`                                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Homepage title, welcome text, and hero photo                     | `SiteSettings` — **Change homepage photo or welcome text**                             |
+| Emergency banner shown at the top of the homepage                | `AlertBanner` — **Turn on emergency banner**                                           |
+| Public notices, closures, and general announcements              | `Announcement` — **Post news or notice**                                               |
+| Meetings, hearings, and calendar events                          | `Event` — **Add meeting or event**                                                     |
+| Town Hall intro text and staff mailto links on `/contact`        | `OfficialContact` — **Update Town Hall or clerk contact**                              |
+| Mayor/Council list and administration roster lines on `/contact` | `LeadershipRosterEntry` — **Update mayor and council list**                            |
+| Business directory listings                                      | `Business` — **Update business directory**                                             |
+| Meeting agendas and approved minutes (PDF on `/meetings`)        | `PublicDocument` — **Upload a meeting agenda or packet** / document publishing section |
+| External news links shown on the /news page                      | `ExternalNewsLink` — **Add outside news link**                                         |
+| Navigation labels, headings, Quick Tasks text                    | `SiteCopy` — **Edit navigation labels, headings, and Quick Tasks text**                |
 
 ### Important: stable `OfficialContact` record IDs
 
@@ -218,12 +222,12 @@ Short utility notices should use **Kind** = **Short notice (bulletin)** so they 
 
 Use this table when you are unsure what to type in optional **Announcement** fields in the **Post news or notice** form (or AppSync Queries when IT directs you there).
 
-| Field                              | What it is                                                                | What you should enter                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **announcementKind** (Kind)        | Tells the website which layout to use on `/news`.                         | **Short notice (bulletin)** for **Current Wiley Updates**. **Newsletter (PDF on /news)** for the **Newsletter from Town Hall** block with embedded PDF.                                                                                                                                                                                                                                                                                                                                             |
-| **attachmentKey** (Newsletter PDF) | Storage file code for the newsletter PDF.                                 | Upload in the **Post news or notice** form or paste the full key (starts with `documents/newsletter/`). Not a `https://` link. Auto-sets **Kind** to newsletter when filled.                                                                                                                                                                                                                                                                                                                        |
-| **priority**                       | A whole number used to **sort** announcements before the site shows them. | For **short notices** (blank `announcementKind`), **smaller numbers appear first** (for example `1` is ahead of `5`). Use `1`–`3` for urgent items and larger numbers (such as `10`, `20`) for routine reminders so you can insert new items later. For **newsletters** (`newsletter`), the primary ordering on `/news` is the **date** field; priority is still stored but date is what decides which issue is treated as the newest — ask IT if you need a specific priority convention.          |
-| **imageUrl**                       | Optional photo **or** public webpage for the bulletin card.               | Must start with **`https://`**. A direct image (`.jpg`, `.png`, `.webp`) shows on `/news` cards. An ArcGIS StoryMap or other webpage is **not** shown as a picture — the card opens that page in a new tab (with an **Open interactive Story Map** / **Open link** button). Do not paste a StoryMap into this field expecting an embedded map. Leave blank for routine text-only notices. The homepage timeline does not show photos; a StoryMap notice there still opens the story. |
+| Field                              | What it is                                                                | What you should enter                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **announcementKind** (Kind)        | Tells the website which layout to use on `/news`.                         | **Short notice (bulletin)** for **Current Wiley Updates**. **Newsletter (PDF on /news)** for the **Newsletter from Town Hall** block with embedded PDF.                                                                                                                                                                                                                                                                                                                                    |
+| **attachmentKey** (Newsletter PDF) | Storage file code for the newsletter PDF.                                 | Upload in the **Post news or notice** form or paste the full key (starts with `documents/newsletter/`). Not a `https://` link. Auto-sets **Kind** to newsletter when filled.                                                                                                                                                                                                                                                                                                               |
+| **priority**                       | A whole number used to **sort** announcements before the site shows them. | For **short notices** (blank `announcementKind`), **smaller numbers appear first** (for example `1` is ahead of `5`). Use `1`–`3` for urgent items and larger numbers (such as `10`, `20`) for routine reminders so you can insert new items later. For **newsletters** (`newsletter`), the primary ordering on `/news` is the **date** field; priority is still stored but date is what decides which issue is treated as the newest — ask IT if you need a specific priority convention. |
+| **imageUrl**                       | Optional photo **or** public webpage for the bulletin card.               | Must start with **`https://`**. A direct image (`.jpg`, `.png`, `.webp`) shows on `/news` cards. An ArcGIS StoryMap or other webpage is **not** shown as a picture — the card opens that page in a new tab (with an **Open interactive Story Map** / **Open link** button). Do not paste a StoryMap into this field expecting an embedded map. Leave blank for routine text-only notices. The homepage timeline does not show photos; a StoryMap notice there still opens the story.       |
 
 ### Add or refresh regional news links (Wiley / Prowers coverage)
 
@@ -534,13 +538,13 @@ Example:
 
 ## Part 7 — If Something Does Not Work
 
-| Problem                                                             | What to do                                                                                                                                               |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cannot log in to `/admin/login`                                     | Use **Forgot password?** on Cognito; if still blocked, call Town Hall **(719) 829-4974**                                                                 |
-| AppSync Queries console shows "Access denied" (IT only)             | Your AWS console permissions need updating — ask IT                                                                                                      |
-| Saved a record but nothing changed after 30 seconds                 | See [Troubleshooting Content Not Updating](#troubleshooting-content-not-updating) — hard-refresh, then **Force Refresh Live CMS Content** on `/admin`    |
-| Not sure which model to open                                        | Check the table in Part 3 of this guide                                                                                                                  |
-| Hero photo does not appear after saving the URL                     | Make sure the URL starts with `https://` and opens without any login                                                                                     |
+| Problem                                                 | What to do                                                                                                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cannot log in to `/admin/login`                         | Use **Forgot password?** on Cognito; if still blocked, call Town Hall **(719) 829-4974**                                                              |
+| AppSync Queries console shows "Access denied" (IT only) | Your AWS console permissions need updating — ask IT                                                                                                   |
+| Saved a record but nothing changed after 30 seconds     | See [Troubleshooting Content Not Updating](#troubleshooting-content-not-updating) — hard-refresh, then **Force Refresh Live CMS Content** on `/admin` |
+| Not sure which model to open                            | Check the table in Part 3 of this guide                                                                                                               |
+| Hero photo does not appear after saving the URL         | Make sure the URL starts with `https://` and opens without any login                                                                                  |
 
 ---
 

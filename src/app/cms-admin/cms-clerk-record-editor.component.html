@@ -144,6 +144,11 @@
       }
 
       <ng-template #clerkField let-field>
+        <div
+          class="cms-record-field-wrap"
+          [class.cms-record-field-wrap--attention]="fieldNeedsAttention(field.name)"
+          [attr.data-field]="field.name"
+        >
         @if (fieldPreviewHint(field); as hint) {
           <p class="cms-record-field__preview-hint">{{ hint }}</p>
         }
@@ -465,16 +470,19 @@
             }
           </label>
         }
+        </div>
       </ng-template>
 
       @if (fileUploadError()) {
-        <p-message severity="error" class="cms-record-editor__message">{{
+        <p-message severity="info" class="cms-record-editor__message" role="status">{{
           fileUploadError()!
         }}</p-message>
       }
 
       @if (deleteBlockedReason(); as blocked) {
-        <p-message severity="warn" class="cms-record-editor__message">{{ blocked }}</p-message>
+        <p-message severity="info" class="cms-record-editor__message" role="status">{{
+          blocked
+        }}</p-message>
       }
 
       @if (savePreviewLines().length > 0) {
@@ -541,10 +549,15 @@
         </a>
       }
     }
-    @if (submitError()) {
-      <p-message severity="error" class="cms-record-editor__message">{{
-        submitError()!
-      }}</p-message>
+    @if (submitGuidance()) {
+      <p-message
+        severity="info"
+        class="cms-record-editor__message cms-record-editor__guidance"
+        role="status"
+        data-testid="cms-save-guidance"
+      >
+        {{ submitGuidance()! }}
+      </p-message>
     }
   </div>
 }

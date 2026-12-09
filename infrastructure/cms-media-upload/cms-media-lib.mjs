@@ -11,12 +11,12 @@ const SECTION_RULES = {
   newsletter: {
     bucket: DOCUMENTS_BUCKET,
     keyPrefix: 'documents/newsletter',
-    cfPaths: ['/news/index.html', '/news/*'],
+    cfPaths: ['/documents/newsletter/*', '/news/index.html', '/news/*'],
   },
   'meeting-documents': {
     bucket: DOCUMENTS_BUCKET,
     keyPrefix: 'documents/meeting-documents',
-    cfPaths: ['/meetings/index.html', '/meetings/*'],
+    cfPaths: ['/documents/meeting-documents/*', '/meetings/index.html', '/meetings/*'],
   },
 };
 

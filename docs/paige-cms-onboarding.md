@@ -81,8 +81,9 @@ Save these in your browser:
 
 - Town Hall phone: **(719) 829-4974**
 - Clerk email: **clerk@townofwiley.gov**
+- Step-by-step for every task: [clerk-cms-task-guide.md](./clerk-cms-task-guide.md) · [clerk-cms-task-guide.pdf](./clerk-cms-task-guide.pdf)
 - Day-to-day desk card: [clerk-desk-reference.md](./clerk-desk-reference.md)
-- Full guide (longer): [CLERK-CMS-GUIDE.md](./CLERK-CMS-GUIDE.md)
+- Full guide (longer / IT): [CLERK-CMS-GUIDE.md](./CLERK-CMS-GUIDE.md)
 
 ---
 

@@ -38,6 +38,11 @@ export interface ClerkFormFieldDefinition {
   /** Rendered inside “Optional fields” — safe to skip for routine edits. */
   optional?: boolean;
   required?: boolean;
+  /**
+   * Clerk-facing next step when this required field is empty.
+   * Shown as guidance (not an error). Prefer “Next step: …” wording.
+   */
+  requiredMessage?: string;
   type?: ClerkFormFieldType;
   placeholder?: string;
   options?: ClerkFormFieldOption[];
@@ -57,10 +62,12 @@ export const CLERK_TASK_FORM_FIELDS: Record<ClerkCmsTaskId, ClerkFormFieldDefini
     },
     {
       name: 'detail',
-      label: 'Notice message (body text residents read)',
+      label: 'Notice message',
       type: 'richtext',
       required: true,
-      help: 'Use bold, lists, and links. Keep it short — this is not a full page builder.',
+      requiredMessage:
+        'Next step: type the notice in Notice message (the large box), then click Save to website again. For a newsletter PDF only: set Notice type to Newsletter, upload the PDF, then save.',
+      help: 'Required for short notices. Use bold, lists, and links. Keep it short — this is not a full page builder. Newsletter PDFs can use a one-line summary here.',
     },
     {
       name: 'date',
@@ -487,6 +494,51 @@ export function recordToFormValues(
   return values;
 }
 
+/** Soft validation feedback for clerks — catch and show as guidance, not an error. */
+export class ClerkFormGuidanceError extends Error {
+  override readonly name = 'ClerkFormGuidanceError';
+
+  constructor(
+    message: string,
+    readonly fieldName?: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Treat empty rich-text shells (`<p></p>`, `<p><br></p>`) as blank. */
+export function isBlankClerkFieldText(
+  field: Pick<ClerkFormFieldDefinition, 'type'>,
+  value: string,
+): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return true;
+  }
+  if (field.type !== 'richtext') {
+    return false;
+  }
+  const plain = trimmed
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length === 0;
+}
+
+function isPostNoticeDetailOptional(raw: Record<string, string | boolean>): boolean {
+  const kind = typeof raw['announcementKind'] === 'string' ? raw['announcementKind'].trim() : '';
+  const pdf = typeof raw['attachmentKey'] === 'string' ? raw['attachmentKey'].trim() : '';
+  return kind === 'newsletter' && pdf.length > 0;
+}
+
+function requiredFieldGuidance(field: ClerkFormFieldDefinition): string {
+  if (field.requiredMessage) {
+    return field.requiredMessage;
+  }
+  return `Next step: fill in “${field.label}”, then click Save to website again.`;
+}
+
 export function formValuesToMutationInput(
   fields: ClerkFormFieldDefinition[],
   raw: Record<string, string | boolean>,
@@ -504,9 +556,11 @@ export function formValuesToMutationInput(
       continue;
     }
     const text = typeof value === 'string' ? value.trim() : '';
-    if (!text) {
-      if (field.required && !editingId) {
-        throw new Error(`${field.label} is required.`);
+    if (isBlankClerkFieldText(field, text)) {
+      const detailOptional =
+        field.name === 'detail' && isPostNoticeDetailOptional(raw);
+      if (field.required && !editingId && !detailOptional) {
+        throw new ClerkFormGuidanceError(requiredFieldGuidance(field), field.name);
       }
       // Allow clearing optional hero photo back to the site default.
       if (field.name === 'heroImageUrl' && editingId) {
@@ -520,15 +574,19 @@ export function formValuesToMutationInput(
     }
     if (field.uploadValue === 'publicUrl' || field.name === 'heroImageUrl') {
       if (isEphemeralCmsAssetUrl(text)) {
-        throw new Error(
-          `${field.label} cannot use a temporary S3 link. Choose the photo again from this computer, or clear the field and Save to use the default Town photo.`,
+        throw new ClerkFormGuidanceError(
+          `Next step: for “${field.label}”, choose the photo again from this computer, or clear the field and Save to use the default Town photo. Temporary S3 links cannot be saved.`,
+          field.name,
         );
       }
     }
     if (field.type === 'number') {
       const parsed = Number(text);
       if (Number.isNaN(parsed)) {
-        throw new Error(`${field.label} must be a number.`);
+        throw new ClerkFormGuidanceError(
+          `Next step: enter a number in “${field.label}”, then click Save again.`,
+          field.name,
+        );
       }
       input[field.name] = parsed;
     } else if (field.name === 'keywords') {

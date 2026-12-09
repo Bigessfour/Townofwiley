@@ -2,6 +2,8 @@
 
 One-page reference for Town Hall staff. **Admin pages are English only.** The public site (townofwiley.gov) stays bilingual — fill Spanish fields in the editor when they appear.
 
+**Step-by-step for every CMS task:** [clerk-cms-task-guide.md](./clerk-cms-task-guide.md) (printable: [clerk-cms-task-guide.pdf](./clerk-cms-task-guide.pdf)).
+
 **New staff practice sheet (printable):** [paige-cms-onboarding.md](./paige-cms-onboarding.md) — account, sign-in, connection test, practice saves, newsletter PDF, hard-refresh, bookmarks.
 
 ## Admin look and theme (IT)
@@ -40,17 +42,22 @@ Dark mode on the public site (`html.wiley-dark`) also updates admin surfaces so 
 
 ## Common tasks
 
-| I want to…                     | Task on /admin                        | Editor model          | Preview on public site                                |
-| ------------------------------ | ------------------------------------- | --------------------- | ----------------------------------------------------- |
-| Post news or notice            | Post news or notice                   | Announcement          | `/news`                                               |
-| Add meeting                    | Add meeting or event                  | Event                 | `/meetings`                                           |
-| Change homepage photo/text     | Change homepage photo or welcome text | SiteSettings          | `/`                                                   |
-| Publish meeting agenda/minutes | Upload a meeting agenda or packet     | PublicDocument        | `/meetings`                                           |
-| Update Town Hall phone/email   | Update Town Hall or clerk contact     | OfficialContact       | `/contact` (Town Administration card)                 |
-| Update mayor/council list      | Update mayor and council list         | LeadershipRosterEntry | `/contact#leadership` (+ Administration roster lines) |
-| Update businesses              | Update business directory             | Business              | `/businesses`                                         |
-| Outside news link              | Add outside news link                 | ExternalNewsLink      | `/news`                                               |
-| Emergency strip on homepage    | Turn on emergency banner              | AlertBanner           | `/`                                                   |
+Full numbered steps: [clerk-cms-task-guide.md](./clerk-cms-task-guide.md).
+
+| I want to…                     | Task on /admin                          | Preview on public site |
+| ------------------------------ | --------------------------------------- | ---------------------- |
+| Post news or notice            | Post news or notice                     | `/news`                |
+| Publish newsletter PDF         | Post news or notice (Kind = Newsletter) | `/news`                |
+| Add meeting                    | Add meeting or event                    | `/meetings`            |
+| Change homepage photo/text     | Change homepage photo or welcome text   | `/`                    |
+| Publish meeting agenda/minutes | Upload meeting agenda or minutes        | `/meetings`            |
+| Update Contact / leadership    | Update the Contact page                 | `/contact`             |
+| Edit How do I… cards           | Edit homepage How do I… cards           | `/`                    |
+| Update businesses              | Update business directory               | `/businesses`          |
+| Outside news link              | Add outside news link                   | `/news`                |
+| Emergency strip on homepage    | Turn on emergency banner                | `/`                    |
+| Menu labels / headings         | Change menu labels and page headings    | `/`                    |
+| Community calendar             | Manage community calendar               | `/meetings#community`  |
 
 ## Spanish on the public site
 
