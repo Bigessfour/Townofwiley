@@ -10,7 +10,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = REPO_ROOT / "infrastructure" / "aws-infrastructure.manifest.json"
 
-DEFAULT_APPSYNC_API_ID = "j7b2x3sh7rcezekekkxxiak7hi"
+DEFAULT_APPSYNC_API_ID = "okoh3v23ord33kuggsg3p5n4sm"
 DEFAULT_AMPLIFY_APP_ID = "d331voxr1fhoir"
 DEFAULT_OPS_ALERTS_TOPIC = "TownOfWileyOpsAlerts"
 DEFAULT_APPSYNC_LOGS_ROLE = "TownOfWileyAppSyncCloudWatchLogsRole"
@@ -21,10 +21,11 @@ AMPLIFY_BACKEND_LAMBDAS = [
 
 
 def parse_args() -> argparse.Namespace:
+    manifest = load_manifest()
     parser = argparse.ArgumentParser(
         description=(
             "Configure CloudWatch logging, retention, AppSync logs, and Lambda error "
-            "alarms for Town of Wiley AWS resources (account 570912405222)."
+            "alarms for Town of Wiley AWS resources (account 818904800844, profile tow)."
         )
     )
     parser.add_argument("--primary-region", default="us-east-2")
@@ -34,7 +35,10 @@ def parse_args() -> argparse.Namespace:
         default="steve.mckitrick@townofwiley.gov",
         help="Email subscribed to TownOfWileyOpsAlerts SNS topic.",
     )
-    parser.add_argument("--appsync-api-id", default=DEFAULT_APPSYNC_API_ID)
+    parser.add_argument(
+        "--appsync-api-id",
+        default=str(manifest.get("appsync", {}).get("apiId") or DEFAULT_APPSYNC_API_ID),
+    )
     parser.add_argument("--amplify-app-id", default=DEFAULT_AMPLIFY_APP_ID)
     parser.add_argument(
         "--appsync-field-log-level",
@@ -43,10 +47,20 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--skip-appsync", action="store_true")
     parser.add_argument("--skip-appsync-cache", action="store_true")
+    parser.add_argument(
+        "--enable-appsync-cache",
+        action="store_true",
+        help="Create or update a paid AppSync API cache (SMALL). Off unless this flag is set.",
+    )
     parser.add_argument("--appsync-cache-only", action="store_true")
     parser.add_argument("--appsync-cache-ttl", type=int, default=300)
     parser.add_argument("--skip-alarms", action="store_true")
     parser.add_argument("--skip-retention", action="store_true")
+    parser.add_argument(
+        "--skip-notifications",
+        action="store_true",
+        help="Do not create SNS topics or email subscriptions.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
@@ -142,15 +156,15 @@ def ensure_log_group_retention(
     )
 
 
-def ensure_sns_topic(topic_name: str, *, region: str, dry_run: bool) -> str:
+def ensure_sns_topic(
+    topic_name: str, *, region: str, account_id: str, dry_run: bool
+) -> str:
     details = run_aws(
         ["sns", "create-topic", "--name", topic_name],
         region=region,
         dry_run=dry_run,
     )
-    return str(
-        details.get("TopicArn", f"arn:aws:sns:{region}:570912405222:{topic_name}")
-    )
+    return str(details.get("TopicArn", f"arn:aws:sns:{region}:{account_id}:{topic_name}"))
 
 
 def ensure_sns_email_subscription(
@@ -195,16 +209,18 @@ def ensure_lambda_error_alarm(
     function_name: str,
     *,
     region: str,
+    account_id: str,
     topic_arn: str,
     dry_run: bool,
 ) -> None:
     alarm_name = f"TownOfWiley-{function_name}-Errors"
     alarm_region = region
     alarm_actions = [topic_arn]
-    if not topic_arn.split(":")[3] == alarm_region:
+    if topic_arn.split(":")[3] != alarm_region:
         regional_topic = ensure_sns_topic(
             DEFAULT_OPS_ALERTS_TOPIC,
             region=alarm_region,
+            account_id=account_id,
             dry_run=dry_run,
         )
         alarm_actions = [regional_topic]
@@ -462,15 +478,30 @@ def main() -> int:
     args = parse_args()
     manifest = load_manifest()
     primary_region = args.primary_region
+    account_id = str(manifest.get("accountId") or "818904800844")
+    identity = run_aws(["sts", "get-caller-identity"], region=primary_region)
+    caller_account = str(identity.get("Account", ""))
+    if caller_account != account_id:
+        raise SystemExit(
+            f"Refusing to configure account {caller_account}; expected {account_id} (profile tow)."
+        )
 
     print("Town of Wiley CloudWatch logging configuration")
+    print(f"  account: {account_id}")
     print(f"  primary region: {primary_region}")
     print(f"  log retention: {args.log_retention_days} days")
-    print(f"  ops email: {args.ops_notification_email}")
+    print(f"  appsync api: {args.appsync_api_id}")
     if args.dry_run:
         print("  mode: dry-run")
 
-    if args.appsync_cache_only:
+    wants_cache = (args.appsync_cache_only or args.enable_appsync_cache) and not args.skip_appsync_cache
+    if (args.appsync_cache_only or args.enable_appsync_cache) and args.skip_appsync_cache:
+        print("  appsync cache skipped (--skip-appsync-cache overrides enable)")
+    if args.appsync_cache_only and not wants_cache:
+        print("\nDone.")
+        return 0
+
+    if wants_cache:
         print(
             f"  appsync cache -> {args.appsync_api_id} (TTL {args.appsync_cache_ttl}s)"
         )
@@ -480,8 +511,9 @@ def main() -> int:
             ttl_seconds=args.appsync_cache_ttl,
             dry_run=args.dry_run,
         )
-        print("\nDone.")
-        return 0
+        if args.appsync_cache_only:
+            print("\nDone.")
+            return 0
 
     if not args.skip_retention:
         for region, log_group in lambda_log_groups(manifest):
@@ -493,49 +525,55 @@ def main() -> int:
                 dry_run=args.dry_run,
             )
 
-    ops_topic_arn = ensure_sns_topic(
-        DEFAULT_OPS_ALERTS_TOPIC,
-        region=primary_region,
-        dry_run=args.dry_run,
-    )
-    ensure_sns_email_subscription(
-        ops_topic_arn,
-        args.ops_notification_email,
-        region=primary_region,
-        dry_run=args.dry_run,
-    )
-
-    alarm_regions = {primary_region}
-    for function in manifest.get("lambdaFunctions", []):
-        alarm_regions.add(str(function.get("region", primary_region)))
-    for alarm_region in sorted(alarm_regions):
-        regional_topic_arn = ensure_sns_topic(
+    if not args.skip_notifications:
+        ops_topic_arn = ensure_sns_topic(
             DEFAULT_OPS_ALERTS_TOPIC,
-            region=alarm_region,
-            dry_run=args.dry_run,
-        )
-        ensure_sns_email_subscription(
-            regional_topic_arn,
-            args.ops_notification_email,
-            region=alarm_region,
-            dry_run=args.dry_run,
-        )
-
-    severe_weather_function = "TownOfWileySevereWeatherBackend"
-    for suffix in ("AlertTriggeredNotifications", "AlertFailureNotifications"):
-        topic_arn = ensure_sns_topic(
-            f"{severe_weather_function}{suffix}",
             region=primary_region,
+            account_id=account_id,
             dry_run=args.dry_run,
         )
         ensure_sns_email_subscription(
-            topic_arn,
+            ops_topic_arn,
             args.ops_notification_email,
             region=primary_region,
             dry_run=args.dry_run,
         )
 
-    if not args.skip_alarms:
+        alarm_regions = {primary_region}
+        for function in manifest.get("lambdaFunctions", []):
+            alarm_regions.add(str(function.get("region", primary_region)))
+        for alarm_region in sorted(alarm_regions):
+            regional_topic_arn = ensure_sns_topic(
+                DEFAULT_OPS_ALERTS_TOPIC,
+                region=alarm_region,
+                account_id=account_id,
+                dry_run=args.dry_run,
+            )
+            ensure_sns_email_subscription(
+                regional_topic_arn,
+                args.ops_notification_email,
+                region=alarm_region,
+                dry_run=args.dry_run,
+            )
+
+        severe_weather_function = "TownOfWileySevereWeatherBackend"
+        for suffix in ("AlertTriggeredNotifications", "AlertFailureNotifications"):
+            topic_arn = ensure_sns_topic(
+                f"{severe_weather_function}{suffix}",
+                region=primary_region,
+                account_id=account_id,
+                dry_run=args.dry_run,
+            )
+            ensure_sns_email_subscription(
+                topic_arn,
+                args.ops_notification_email,
+                region=primary_region,
+                dry_run=args.dry_run,
+            )
+
+    if args.skip_notifications and not args.skip_alarms:
+        print("  alarms skipped because --skip-notifications is set")
+    elif not args.skip_alarms:
         for function in manifest.get("lambdaFunctions", []):
             function_name = str(function.get("functionName", "")).strip()
             region = str(function.get("region", primary_region))
@@ -545,11 +583,13 @@ def main() -> int:
             regional_topic_arn = ensure_sns_topic(
                 DEFAULT_OPS_ALERTS_TOPIC,
                 region=region,
+                account_id=account_id,
                 dry_run=args.dry_run,
             )
             ensure_lambda_error_alarm(
                 function_name,
                 region=region,
+                account_id=account_id,
                 topic_arn=regional_topic_arn,
                 dry_run=args.dry_run,
             )
@@ -561,6 +601,7 @@ def main() -> int:
             cloudfront_alarm_topic_arn = ensure_sns_topic(
                 DEFAULT_OPS_ALERTS_TOPIC,
                 region="us-east-1",
+                account_id=account_id,
                 dry_run=args.dry_run,
             )
             ensure_sns_email_subscription(
@@ -595,21 +636,12 @@ def main() -> int:
             dry_run=args.dry_run,
         )
 
-    if not args.skip_appsync_cache:
+    print("\nDone.")
+    if not args.skip_notifications:
         print(
-            f"  appsync cache -> {args.appsync_api_id} (TTL {args.appsync_cache_ttl}s)"
+            "Confirm pending SNS email subscriptions in the inbox for "
+            f"{args.ops_notification_email}."
         )
-        ensure_appsync_api_cache(
-            region=primary_region,
-            api_id=args.appsync_api_id,
-            ttl_seconds=args.appsync_cache_ttl,
-            dry_run=args.dry_run,
-        )
-
-    print(
-        "\nDone. Confirm pending SNS email subscriptions in the inbox for "
-        f"{args.ops_notification_email}."
-    )
     return 0
 
 

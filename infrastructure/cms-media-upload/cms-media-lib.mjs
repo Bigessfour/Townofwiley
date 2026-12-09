@@ -1,5 +1,7 @@
-const DOCUMENTS_BUCKET = process.env.DOCUMENTS_BUCKET ?? 'townofwiley-documents-storage-main';
-const STATIC_SITE_BUCKET = process.env.STATIC_SITE_BUCKET ?? 'townofwiley-static-site';
+const DOCUMENTS_BUCKET =
+  process.env.DOCUMENTS_BUCKET ?? 'townofwiley-documents-storage-818904800844';
+const STATIC_SITE_BUCKET =
+  process.env.STATIC_SITE_BUCKET ?? 'townofwiley-static-site-818904800844';
 
 const SECTION_RULES = {
   'cms-uploads/hero': {
