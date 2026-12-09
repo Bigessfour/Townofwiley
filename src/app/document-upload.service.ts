@@ -1,9 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { getUrl, list, remove, uploadData } from '@aws-amplify/storage';
-import {
-  ensureAdminRuntimeConfigLoaded,
-  readAdminRuntimeConfig,
-} from './admin-runtime-config';
+import { ensureAdminRuntimeConfigLoaded, readAdminRuntimeConfig } from './admin-runtime-config';
 import { isDurablePublicHeroImageUrl, isEphemeralCmsAssetUrl } from './cms-public-asset-url';
 import { StaffAuthService } from './auth/staff-auth.service';
 
@@ -17,6 +14,26 @@ export interface UploadedDocument {
   publicUrl?: string;
   uploadedAt: Date;
   sectionId: string;
+}
+
+/** 4xx from the media-upload Lambda — do not fall back to Amplify Storage. */
+export class PresignClientError extends Error {
+  override readonly name = 'PresignClientError';
+}
+
+async function readPresignErrorDetail(response: Response): Promise<string | null> {
+  try {
+    const payload = (await response.json()) as { error?: unknown; message?: unknown };
+    if (typeof payload.error === 'string' && payload.error.trim()) {
+      return payload.error.trim();
+    }
+    if (typeof payload.message === 'string' && payload.message.trim()) {
+      return payload.message.trim();
+    }
+  } catch {
+    // Non-JSON error bodies are common for gateway failures.
+  }
+  return null;
 }
 
 @Injectable({
@@ -129,6 +146,10 @@ export class DocumentUploadService {
             ? error
             : new Error('Homepage photo upload failed. Sign in again and try once more.');
         }
+        // Client validation failures (bad section, oversize) must not fall through to Amplify.
+        if (error instanceof PresignClientError) {
+          throw error;
+        }
         console.warn('Presigned CMS upload failed; falling back to Amplify Storage.', error);
       }
     }
@@ -175,11 +196,17 @@ export class DocumentUploadService {
         sectionId,
         fileName: file.name,
         contentType: file.type || this.getFileType(file.name),
+        contentLength: file.size,
       }),
     });
 
     if (!presignResponse.ok) {
-      throw new Error(`Presign request failed (${presignResponse.status}).`);
+      const detail = await readPresignErrorDetail(presignResponse);
+      const message = detail || `Presign request failed (${presignResponse.status}).`;
+      if (presignResponse.status >= 400 && presignResponse.status < 500) {
+        throw new PresignClientError(message);
+      }
+      throw new Error(message);
     }
 
     const presignPayload = (await presignResponse.json()) as {

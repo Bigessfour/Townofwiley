@@ -34,7 +34,8 @@
 }
 
 @mixin kicker {
-  color: var(--wiley-gold-600);
+  /* Darker than gold-600 so 13px kickers clear WCAG 4.5:1 on cream page surfaces. */
+  color: var(--wiley-ink-700);
 }
 
 @mixin link {

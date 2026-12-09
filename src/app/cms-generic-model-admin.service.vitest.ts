@@ -138,19 +138,62 @@ describe('CmsGenericModelAdminService (Amplify GraphQL)', () => {
     );
   });
 
-  it('createRecord retries without undeployed schedule fields and warns the clerk', async () => {
+  it('createRecord refuses to drop draft or schedule fields when AppSync lacks them', async () => {
+    amplifyGraphqlMock.mockRejectedValueOnce(
+      new Error(
+        "Validation error of type FieldUndefined: Field 'publishStatus' in type 'CreateAnnouncementInput' is undefined",
+      ),
+    );
+
+    await expect(
+      service.createRecord('Announcement', {
+        title: 'Draft notice',
+        detail: 'Body',
+        active: true,
+        publishStatus: 'draft',
+        publishAt: '2026-12-09T12:00:00.000Z',
+      }),
+    ).rejects.toThrow(/NOT published|draft or schedule/i);
+
+    expect(amplifyGraphqlMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('updateRecord refuses to drop draft fields on FieldUndefined', async () => {
+    amplifyGraphqlMock.mockRejectedValueOnce(
+      new Error(
+        "Validation error of type FieldUndefined: Field 'publishStatus' in type 'UpdateAnnouncementInput' is undefined",
+      ),
+    );
+
+    await expect(
+      service.updateRecord('Announcement', {
+        id: 'notice-9',
+        title: 'Draft notice',
+        detail: 'Body',
+        active: true,
+        publishStatus: 'draft',
+      }),
+    ).rejects.toThrow(/NOT published|draft or schedule/i);
+
+    expect(amplifyGraphqlMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('createRecord may retry published-now saves without undeployed schedule fields', async () => {
     amplifyGraphqlMock
-      .mockRejectedValueOnce(new Error('Cannot query field "publishStatus" on type "Announcement"'))
+      .mockRejectedValueOnce(
+        new Error(
+          "Validation error of type FieldUndefined: Field 'publishStatus' in type 'CreateAnnouncementInput' is undefined",
+        ),
+      )
       .mockResolvedValueOnce({
         data: { createAnnouncement: { id: 'notice-2' } },
       });
 
     const id = await service.createRecord('Announcement', {
-      title: 'Draft notice',
+      title: 'Live notice',
       detail: 'Body',
       active: true,
-      publishStatus: 'draft',
-      publishAt: '2026-12-09T12:00:00.000Z',
+      publishStatus: 'published',
     });
 
     expect(id).toBe('notice-2');
@@ -159,7 +202,6 @@ describe('CmsGenericModelAdminService (Amplify GraphQL)', () => {
       'publishStatus',
     );
     expect(service.consumeLastMutationWarning()).toMatch(/publishStatus/);
-    expect(service.consumeLastMutationWarning()).toBeNull();
   });
 
   it('listRecords returns empty only when the model list field is missing', async () => {

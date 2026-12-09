@@ -58,6 +58,7 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
   protected readonly dialogOpen = signal(false);
   protected readonly editingId = signal<string | null>(null);
   protected readonly statusFilter = signal<CommunityEventStatus | ''>('');
+  protected readonly formError = signal<string | null>(null);
 
   protected readonly isSignedIn = this.staffAuth.isStaff;
   protected readonly categoryLabels = COMMUNITY_CALENDAR_COPY.en.categoryLabels;
@@ -135,6 +136,7 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
 
   protected openCreateDialog(): void {
     this.editingId.set(null);
+    this.formError.set(null);
     this.eventForm.reset({
       title: '',
       description: '',
@@ -157,6 +159,7 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
 
   protected openEditDialog(row: AdminCommunityEvent): void {
     this.editingId.set(row.eventId);
+    this.formError.set(null);
     this.eventForm.reset({
       title: row.title,
       description: row.description,
@@ -187,8 +190,15 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
   protected saveEvent(): void {
     if (this.eventForm.invalid) {
       this.eventForm.markAllAsTouched();
+      const missing = this.invalidEventFieldLabels();
+      this.formError.set(
+        missing.length
+          ? `Fix required fields before saving: ${missing.join(', ')}.`
+          : 'Fix the highlighted fields before saving.',
+      );
       return;
     }
+    this.formError.set(null);
     const value = this.eventForm.getRawValue();
     const payload = {
       ...value,
@@ -227,6 +237,9 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
   }
 
   protected approve(row: AdminCommunityEvent): void {
+    if (!confirm(`Publish "${row.title}" on the Meetings calendar?`)) {
+      return;
+    }
     this.adminApi.approveEvent(row.eventId).subscribe({
       next: () => {
         this.messages.add({
@@ -246,6 +259,22 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
         });
       },
     });
+  }
+
+  private invalidEventFieldLabels(): string[] {
+    const labels: Record<string, string> = {
+      title: 'Title',
+      description: 'Description',
+      location: 'Location',
+      category: 'Category',
+      submitterName: 'Submitter name',
+      submitterPhone: 'Phone',
+      submitterEmail: 'Email',
+      startDateTime: 'Start',
+    };
+    return Object.entries(labels)
+      .filter(([name]) => this.eventForm.get(name)?.invalid)
+      .map(([, label]) => label);
   }
 
   protected reject(row: AdminCommunityEvent): void {
@@ -297,6 +326,11 @@ export class CmsCommunityCalendarAdminComponent implements OnInit {
 
   protected categoryLabel(category: CommunityEventCategory): string {
     return this.categoryLabels[category];
+  }
+
+  protected statusLabel(status: CommunityEventStatus): string {
+    const match = this.statusOptions.find((option) => option.value === status);
+    return match?.label ?? status;
   }
 
   protected statusSeverity(

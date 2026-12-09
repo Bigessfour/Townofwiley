@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildClerkTaskHubLiveLink,
-  buildClerkTaskLiveLink,
-} from './cms-clerk-task-live-link';
+import { buildClerkTaskHubLiveLink, buildClerkTaskLiveLink } from './cms-clerk-task-live-link';
 
 describe('buildClerkTaskLiveLink — URL wiring only (not save→public E2E)', () => {
   it('post-notice: short notice → /news#notice-{sanitized id}', () => {
@@ -19,6 +16,16 @@ describe('buildClerkTaskLiveLink — URL wiring only (not save→public E2E)', (
     expect(buildClerkTaskLiveLink({ taskId: 'post-notice', savedId: 'short-1' })).toBe(
       'https://townofwiley.gov/news#notice-short-1',
     );
+  });
+
+  it('post-notice: draft opens staff preview query', () => {
+    expect(
+      buildClerkTaskLiveLink({
+        taskId: 'post-notice',
+        savedId: 'draft-1',
+        formValues: { publishStatus: 'draft', active: true },
+      }),
+    ).toBe('https://townofwiley.gov/news?preview=1#notice-draft-1');
   });
 
   it('post-notice: newsletter → /news#town-newsletter-heading', () => {

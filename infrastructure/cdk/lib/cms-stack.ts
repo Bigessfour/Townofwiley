@@ -1,9 +1,6 @@
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  AmplifyGraphqlApi,
-  AmplifyGraphqlDefinition,
-} from '@aws-amplify/graphql-api-construct';
+import { AmplifyGraphqlApi, AmplifyGraphqlDefinition } from '@aws-amplify/graphql-api-construct';
 import * as cdk from 'aws-cdk-lib';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -48,7 +45,9 @@ export class CmsStack extends cdk.Stack {
         requireSymbols: true,
         tempPasswordValidity: cdk.Duration.days(7),
       },
-      mfa: cognito.Mfa.OFF,
+      // OPTIONAL avoids locking existing staff out; require MFA enrollment in ops runbook.
+      mfa: cognito.Mfa.OPTIONAL,
+      mfaSecondFactor: { sms: false, otp: true },
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
@@ -69,12 +68,7 @@ export class CmsStack extends cdk.Stack {
       },
       oAuth: {
         flows: { authorizationCodeGrant: true },
-        scopes: [
-          cognito.OAuthScope.EMAIL,
-          cognito.OAuthScope.OPENID,
-          cognito.OAuthScope.PROFILE,
-          cognito.OAuthScope.COGNITO_ADMIN,
-        ],
+        scopes: [cognito.OAuthScope.EMAIL, cognito.OAuthScope.OPENID, cognito.OAuthScope.PROFILE],
         callbackUrls: [
           'https://townofwiley.gov/admin/login',
           'https://www.townofwiley.gov/admin/login',

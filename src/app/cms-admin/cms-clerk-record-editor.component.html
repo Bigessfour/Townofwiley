@@ -7,7 +7,9 @@
     <p class="cms-record-editor__lead">{{ formLead() }}</p>
 
     @if (recordsLoading()) {
-      <p-message severity="info" class="cms-record-editor__status">Loading saved records…</p-message>
+      <p-message severity="info" class="cms-record-editor__status"
+        >Loading saved records…</p-message
+      >
     }
     @if (loadError()) {
       <p-message severity="warn" class="cms-record-editor__message">{{ loadError()! }}</p-message>
@@ -62,7 +64,7 @@
                   type="button"
                   severity="secondary"
                   [text]="true"
-                  label="Edit"
+                  [label]="editActionLabel(record)"
                   [attr.data-testid]="'cms-edit-ordered-record-' + record['id']"
                   (onClick)="editRecord(record)"
                 />
@@ -70,8 +72,8 @@
             </ng-template>
           </p-orderlist>
           <p class="cms-record-editor__ordered-hint">
-            Drag to reorder — each change saves immediately. Use Edit to update a name or hide it
-            from the website.
+            Drag or use Move up / Move down to reorder — each change saves immediately. Hidden items
+            stay in this list so you can Edit and show them again.
           </p>
         }
       </div>
@@ -89,13 +91,13 @@
           </ng-template>
           <ng-template #body let-record>
             <tr>
-              <td>{{ recordLabel(record) }}</td>
+              <td>{{ pickerRecordLabel(record) }}</td>
               <td>
                 <p-button
                   type="button"
                   severity="secondary"
                   [outlined]="true"
-                  label="Edit"
+                  [label]="pickerEditActionLabel(record)"
                   [attr.data-testid]="'cms-edit-record-' + record['id']"
                   (onClick)="editRecord(record)"
                 />
@@ -199,8 +201,8 @@
             }
           </label>
         } @else if (field.type === 'richtext') {
-          <label class="cms-record-field cms-record-field--richtext" [for]="fieldInputId(field.name)">
-            <span
+          <div class="cms-record-field cms-record-field--richtext">
+            <span [attr.id]="fieldInputId(field.name) + '-label'"
               >{{ field.label }}
               @if (field.required) {
                 *
@@ -208,6 +210,7 @@
             </span>
             <p-editor
               [attr.id]="fieldInputId(field.name)"
+              [attr.aria-labelledby]="fieldInputId(field.name) + '-label'"
               [ngModel]="fieldValue(field)"
               (ngModelChange)="updateField(field.name, $event)"
               [ngModelOptions]="{ standalone: true }"
@@ -216,7 +219,7 @@
             @if (field.help) {
               <span class="cms-record-field__help">{{ field.help }}</span>
             }
-          </label>
+          </div>
         } @else if (field.type === 'number') {
           <label class="cms-record-field" [for]="fieldInputId(field.name)">
             <span
@@ -286,8 +289,8 @@
                 data-testid="cms-mayor-missing-warning"
               >
                 No Mayor line in Elected Officials yet. Adding trustees replaces the default list
-                entirely — add a row such as “Mayor: Pat Garcia” or the Mayor will not appear on
-                the Contact page.
+                entirely — add a row such as “Mayor: Pat Garcia” or the Mayor will not appear on the
+                Contact page.
               </p-message>
             }
             <div class="cms-record-editor__ordered" data-testid="cms-ordered-panel">
@@ -310,8 +313,8 @@
                 </ul>
               } @else {
                 <p-message severity="info" class="cms-record-editor__ordered-empty"
-            >No active rows in this group yet.</p-message
-          >
+                  >No active rows in this group yet.</p-message
+                >
               }
 
               @if (orderedGroupFilterActive() && orderedList().length > 0) {
@@ -330,7 +333,7 @@
                         type="button"
                         severity="secondary"
                         [text]="true"
-                        label="Edit"
+                        [label]="editActionLabel(record)"
                         [attr.data-testid]="'cms-edit-ordered-record-' + record['id']"
                         (onClick)="editRecord(record)"
                       />
@@ -338,8 +341,8 @@
                   </ng-template>
                 </p-orderlist>
                 <p class="cms-record-editor__ordered-hint">
-                  Drag to reorder — each change saves immediately. Use Edit to update a name or hide
-                  it from the website.
+                  Drag or use Move up / Move down to reorder — each change saves immediately. Hidden
+                  items stay in this list so you can Edit and show them again.
                 </p>
               }
             </div>
@@ -465,9 +468,9 @@
       </ng-template>
 
       @if (fileUploadError()) {
-        <p-message
-          severity="error"
-          class="cms-record-editor__message">{{ fileUploadError()! }}</p-message>
+        <p-message severity="error" class="cms-record-editor__message">{{
+          fileUploadError()!
+        }}</p-message>
       }
 
       @if (deleteBlockedReason(); as blocked) {
@@ -519,9 +522,9 @@
     </form>
 
     @if (submitResult()) {
-      <p-message
-        severity="success"
-        class="cms-record-editor__message">{{ submitResult()! }}</p-message>
+      <p-message severity="success" class="cms-record-editor__message">{{
+        submitResult()!
+      }}</p-message>
       @if (verifyLiveSiteHref(); as href) {
         <a
           pButton
@@ -539,7 +542,9 @@
       }
     }
     @if (submitError()) {
-      <p-message severity="error" class="cms-record-editor__message">{{ submitError()! }}</p-message>
+      <p-message severity="error" class="cms-record-editor__message">{{
+        submitError()!
+      }}</p-message>
     }
   </div>
 }

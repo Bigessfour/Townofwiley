@@ -152,19 +152,42 @@ export function buildClerkTaskLiveLink(input: ClerkLiveLinkInput): string | null
     const path = entry.buildRecordPath
       ? entry.buildRecordPath(trimmedSavedId, formValues)
       : task.previewPath;
-    return composeUrl(path, fragment);
+    return composeUrl(path, fragment, shouldOpenStaffPreview(formValues));
   }
 
-  return composeUrl(entry.hubPath ?? task.previewPath, entry.hubFragment);
+  return composeUrl(
+    entry.hubPath ?? task.previewPath,
+    entry.hubFragment,
+    shouldOpenStaffPreview(formValues),
+  );
 }
 
-function composeUrl(previewPath: string, fragment?: string): string {
+function shouldOpenStaffPreview(formValues: Readonly<Record<string, unknown>>): boolean {
+  const status = readString(formValues, 'publishStatus').toLowerCase();
+  if (status === 'draft') {
+    return true;
+  }
+  if (formValues['active'] === false) {
+    return true;
+  }
+  const publishAt = readString(formValues, 'publishAt');
+  if (!publishAt) {
+    return false;
+  }
+  const when = Date.parse(publishAt);
+  return !Number.isNaN(when) && when > Date.now();
+}
+
+function composeUrl(previewPath: string, fragment?: string, previewMode = false): string {
   const normalizedPath = previewPath.startsWith('/') ? previewPath : `/${previewPath}`;
+  const withPreview = previewMode
+    ? `${normalizedPath}${normalizedPath.includes('?') ? '&' : '?'}preview=1`
+    : normalizedPath;
   const trimmedFragment = typeof fragment === 'string' ? fragment.trim() : '';
   if (!trimmedFragment) {
-    return `${PUBLIC_SITE_ORIGIN}${normalizedPath}`;
+    return `${PUBLIC_SITE_ORIGIN}${withPreview}`;
   }
-  return `${PUBLIC_SITE_ORIGIN}${normalizedPath}#${trimmedFragment}`;
+  return `${PUBLIC_SITE_ORIGIN}${withPreview}#${trimmedFragment}`;
 }
 
 function readString(values: Readonly<Record<string, unknown>>, key: string): string {

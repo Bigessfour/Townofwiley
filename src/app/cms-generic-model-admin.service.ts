@@ -19,6 +19,7 @@ import {
   requireAuthenticatedAdmin,
   toClerkFriendlyGraphqlError,
 } from './cms-admin/cms-staff-appsync-auth';
+import { sanitizeNoticeHtml } from './cms-notice-html';
 import { LoggingService } from './logging.service';
 
 function safeSerializeAdminError(error: unknown): string {
@@ -44,7 +45,10 @@ const SCHEMA_OPTIONAL_LIST_FIELDS: Partial<Record<string, readonly string[]>> = 
 
 /** True when AppSync rejects a selection/input field that is not on the live schema yet. */
 function isUnknownGraphqlFieldError(message: string): boolean {
-  return /unknown field|cannot query field|field undefined/i.test(message);
+  // Live mutations return GraphQL validation like:
+  // `Validation error of type FieldUndefined: Field 'publishStatus' in type 'CreateAnnouncementInput' is undefined`
+  // Selection-set wording (`Cannot query field`) still appears on list/read failures.
+  return /FieldUndefined|unknown field|cannot query field|field undefined/i.test(message);
 }
 
 /** True when the list root (model) itself is missing — not a nested optional field. */
@@ -175,8 +179,9 @@ export class CmsGenericModelAdminService {
       const message = extractGraphqlFailureMessage(error);
       const optional = SCHEMA_OPTIONAL_LIST_FIELDS[model] ?? [];
       if (optional.length && isUnknownGraphqlFieldError(message)) {
+        const omitted = optional.filter((field) => field in sanitized);
+        this.rejectUnsafeOptionalFieldOmit(model, sanitized, omitted);
         try {
-          const omitted = optional.filter((field) => field in sanitized);
           sanitized = this.stripOptionalSchemaFields(sanitized, optional);
           const response = await this.executeStaffGraphql<Record<string, { id?: string }>>(
             'create',
@@ -245,8 +250,9 @@ export class CmsGenericModelAdminService {
       const message = extractGraphqlFailureMessage(error);
       const optional = SCHEMA_OPTIONAL_LIST_FIELDS[model] ?? [];
       if (optional.length && isUnknownGraphqlFieldError(message)) {
+        const omitted = optional.filter((field) => field in sanitized);
+        this.rejectUnsafeOptionalFieldOmit(model, sanitized, omitted);
         try {
-          const omitted = optional.filter((field) => field in sanitized);
           sanitized = this.stripOptionalSchemaFields(sanitized, optional);
           const response = await this.executeStaffGraphql<Record<string, { id?: string }>>(
             'update',
@@ -336,6 +342,35 @@ export class CmsGenericModelAdminService {
       `Ask IT to redeploy the TowCms stack so ${model} supports them.`;
   }
 
+  /**
+   * Never silently drop draft/schedule controls — a stripped save would publish by default
+   * on the public snapshot path.
+   */
+  private rejectUnsafeOptionalFieldOmit(
+    model: string,
+    input: Record<string, unknown>,
+    omitted: readonly string[],
+  ): void {
+    if (model !== 'Announcement') {
+      return;
+    }
+    const droppingPublishControls = omitted.some(
+      (field) => field === 'publishStatus' || field === 'publishAt',
+    );
+    if (!droppingPublishControls) {
+      return;
+    }
+    const status =
+      typeof input['publishStatus'] === 'string' ? input['publishStatus'].trim().toLowerCase() : '';
+    const publishAt = typeof input['publishAt'] === 'string' ? input['publishAt'].trim() : '';
+    if (status === 'draft' || publishAt) {
+      throw new Error(
+        'Could not save draft or schedule settings on the live CMS API. The notice was NOT published. Ask IT to redeploy the TowCms stack, then try again.',
+      );
+    }
+    // Published-now saves may retry without undeployed fields; still warn via recordOmittedFieldsWarning.
+  }
+
   private async executeStaffGraphql<TData>(
     operation: CmsAdminOperation,
     model: CmsAdminModel,
@@ -392,9 +427,11 @@ export class CmsGenericModelAdminService {
 
       if (typeof value === 'string') {
         const trimmed = value.trim();
-        if (trimmed) {
-          sanitized[key] = trimmed;
+        if (!trimmed) {
+          continue;
         }
+        sanitized[key] =
+          model === 'Announcement' && key === 'detail' ? sanitizeNoticeHtml(trimmed) : trimmed;
         continue;
       }
 

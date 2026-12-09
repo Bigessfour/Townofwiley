@@ -5,16 +5,19 @@
     </p-message>
   } @else {
     <div class="cms-community-calendar-admin__toolbar">
-      <p-select
-        [options]="statusOptions"
-        optionLabel="label"
-        optionValue="value"
-        [ngModel]="statusFilter()"
-        (ngModelChange)="onStatusFilter($event)"
-        [ngModelOptions]="{ standalone: true }"
-        inputId="community-admin-status-filter"
-        ariaLabel="Filter by status"
-      />
+      <label class="cms-community-calendar-admin__filter" for="community-admin-status-filter">
+        Filter by status
+        <p-select
+          [options]="statusOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="onStatusFilter($event)"
+          [ngModelOptions]="{ standalone: true }"
+          inputId="community-admin-status-filter"
+          ariaLabel="Filter by status"
+        />
+      </label>
       <p-button label="Add event" icon="pi pi-plus" (onClick)="openCreateDialog()" />
       <p-button
         label="Refresh"
@@ -53,7 +56,7 @@
           </td>
           <td>{{ row.startDateTime }}</td>
           <td>
-            <p-tag [value]="row.status" [severity]="statusSeverity(row.status)" />
+            <p-tag [value]="statusLabel(row.status)" [severity]="statusSeverity(row.status)" />
           </td>
           <td>
             <div>{{ row.submitterName }}</div>
@@ -61,12 +64,7 @@
           </td>
           <td>
             <div class="cms-community-calendar-admin__actions">
-              <p-button
-                label="Edit"
-                [text]="true"
-                size="small"
-                (onClick)="openEditDialog(row)"
-              />
+              <p-button label="Edit" [text]="true" size="small" (onClick)="openEditDialog(row)" />
               @if (row.status === 'pending') {
                 <p-button
                   label="Approve"
@@ -111,10 +109,21 @@
     [style]="{ width: 'min(40rem, 96vw)' }"
     [draggable]="false"
   >
-    <form class="cms-community-calendar-admin__form" [formGroup]="eventForm" (ngSubmit)="saveEvent()">
+    <form
+      class="cms-community-calendar-admin__form"
+      [formGroup]="eventForm"
+      (ngSubmit)="saveEvent()"
+    >
+      @if (formError()) {
+        <p-message severity="error" role="alert">{{ formError()! }}</p-message>
+      }
       <label>
         Title
-        <input pInputText formControlName="title" />
+        <input
+          pInputText
+          formControlName="title"
+          [attr.aria-invalid]="eventForm.controls.title.invalid && eventForm.controls.title.touched"
+        />
       </label>
       <label>
         Location

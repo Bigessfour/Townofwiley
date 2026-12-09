@@ -82,7 +82,7 @@
             styleClass="admin-login__submit"
             data-testid="admin-login-submit"
             [label]="submitting() ? copy.signingInLabel : copy.signInLabel"
-            [disabled]="signInForm.invalid || submitting()"
+            [disabled]="submitting()"
           />
 
           <!-- Hosted UI redirect option (OAuth code grant back to this page).
@@ -134,9 +134,9 @@
             />
           </label>
           @if (newPasswordForm.hasError('passwordMismatch') && newPasswordForm.touched) {
-            <p-message
-              severity="warn"
-              class="admin-login__banner">{{ copy.passwordMismatch }}</p-message>
+            <p-message severity="warn" class="admin-login__banner">{{
+              copy.passwordMismatch
+            }}</p-message>
           }
           <p-button
             type="submit"
@@ -242,9 +242,9 @@
               />
             </label>
             @if (confirmResetForm.hasError('passwordMismatch') && confirmResetForm.touched) {
-              <p-message
-                severity="warn"
-                class="admin-login__banner">{{ copy.passwordMismatch }}</p-message>
+              <p-message severity="warn" class="admin-login__banner">{{
+                copy.passwordMismatch
+              }}</p-message>
             }
             <p class="admin-login__secondary-action">
               <button type="button" class="admin-login__text-button" (click)="showSignIn()">

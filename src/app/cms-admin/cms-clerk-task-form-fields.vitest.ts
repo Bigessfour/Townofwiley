@@ -141,6 +141,8 @@ describe('cms-clerk-task-form-fields', () => {
       taskId: 'post-notice',
     });
     expect(values.date).toBe(todayDateInputValue());
+    expect(values.publishStatus).toBe('draft');
+    expect(values.active).toBe(false);
     const withPdf = applyPostNoticeAttachmentDefaults({
       ...values,
       attachmentKey: 'documents/newsletter/2026-06-09-town-newsletter.pdf',

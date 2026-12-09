@@ -20,4 +20,14 @@ describe('cms-notice-html', () => {
     const cleaned = sanitizeNoticeHtml('<a href="javascript:alert(1)">x</a>');
     expect(cleaned).not.toContain('javascript:');
   });
+
+  it('strips nested disallowed markup after unwrapping a banned parent', () => {
+    const cleaned = sanitizeNoticeHtml(
+      '<div><img src=x onerror="alert(1)"><p>ok</p><a href="//evil.example">bad</a></div>',
+    );
+    expect(cleaned).toContain('<p>ok</p>');
+    expect(cleaned).not.toContain('onerror');
+    expect(cleaned).not.toContain('<img');
+    expect(cleaned).not.toContain('//evil.example');
+  });
 });

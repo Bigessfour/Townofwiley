@@ -24,7 +24,8 @@
   --civic-rust: var(--wiley-gold-600);
   --civic-cream: var(--p-surface-50);
   --civic-gold: var(--wiley-gold-400);
-  --focus-ring: var(--wiley-gold-400);
+  /* gold-600 (~3.4:1+) beats gold-400 on white for non-text focus (WCAG 1.4.11). */
+  --focus-ring: var(--wiley-gold-600);
   --focus-ring-glow: color-mix(in srgb, var(--focus-ring) 22%, transparent);
   --ink-900: var(--wiley-ink-900);
   --ink-800: var(--wiley-forest-800);
@@ -36,7 +37,11 @@
   --surface-border: color-mix(in srgb, var(--p-primary-900) 10%, transparent);
   --surface-border-strong: color-mix(in srgb, var(--p-primary-900) 16%, transparent);
   --surface-overlay: color-mix(in srgb, var(--wiley-surface-card) 92%, transparent);
-  --brand-gradient-strong: linear-gradient(135deg, var(--wiley-forest-800), var(--wiley-forest-950));
+  --brand-gradient-strong: linear-gradient(
+    135deg,
+    var(--wiley-forest-800),
+    var(--wiley-forest-950)
+  );
   --button-accent-start: var(--wiley-gold-400);
   --button-accent-end: var(--wiley-gold-500);
   --page-glow-warm: color-mix(in srgb, var(--wiley-gold-400) 14%, transparent);
@@ -818,7 +823,6 @@ p-tag.section-kicker-tag .p-tag {
     padding: 0.5rem 0.85rem;
     font-size: 0.78rem;
   }
-
 }
 
 /* Mobile-first improvements for phones (< 640px) */
@@ -1088,7 +1092,10 @@ p-tag.section-kicker-tag .p-tag {
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
     color: var(--wiley-ink-900);
-    font-size: max(var(--mega-menu-copy-min, 0.875rem), calc(var(--header-mega-size, 0.9375rem) * 0.98));
+    font-size: max(
+      var(--mega-menu-copy-min, 0.875rem),
+      calc(var(--header-mega-size, 0.9375rem) * 0.98)
+    );
     transition:
       background-color 140ms ease,
       border-color 140ms ease,
@@ -1206,12 +1213,18 @@ p-tag.section-kicker-tag .p-tag {
       min-height: var(--header-touch, 3rem);
       min-width: var(--touch-target-min);
       padding: 0.65rem 1rem;
-      font-size: max(var(--mega-menu-copy-min, 0.875rem), calc(var(--header-mega-size, 0.9375rem) * 0.97));
+      font-size: max(
+        var(--mega-menu-copy-min, 0.875rem),
+        calc(var(--header-mega-size, 0.9375rem) * 0.97)
+      );
       box-sizing: border-box;
     }
 
     .p-megamenu-panel .mega-menu-sub-link {
-      font-size: max(var(--mega-menu-copy-min, 0.875rem), calc(var(--header-mega-size, 0.9375rem) * 0.96));
+      font-size: max(
+        var(--mega-menu-copy-min, 0.875rem),
+        calc(var(--header-mega-size, 0.9375rem) * 0.96)
+      );
     }
   }
 }
