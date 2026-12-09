@@ -13,6 +13,7 @@
     "cloudFrontDistributionId": "E19PUUL2H76CZA",
     "cloudFrontDomain": "d1bhtly4h27ucg.cloudfront.net",
     "responseHeadersPolicyId": "f8bbcef4-5b22-4f74-a2b4-aa542d09aa43",
+    "cachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
     "spaRedirectFunction": "townofwiley-spa-redirect",
     "aliases": [
       "townofwiley.gov",
@@ -53,13 +54,13 @@
   },
   "s3Buckets": [
     {
-      "name": "townofwiley-documents-storage-main",
+      "name": "townofwiley-documents-storage-818904800844",
       "region": "us-east-2",
-      "purpose": "Amplify Storage branch bucket (logical name townofwiley-documents-storage)",
+      "purpose": "CMS and public document storage (logical name townofwiley-documents-storage)",
       "requireBlockPublicAccess": true
     },
     {
-      "name": "townofwiley-cf-logs",
+      "name": "townofwiley-cf-logs-818904800844",
       "region": "us-east-2",
       "purpose": "CloudFront access logs for townofwiley.gov (lifecycle: expire after 30 days)",
       "requireBlockPublicAccess": true

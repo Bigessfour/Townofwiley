@@ -1,4 +1,5 @@
-const DOCUMENTS_BUCKET = process.env.DOCUMENTS_BUCKET ?? 'townofwiley-documents-storage-main';
+const DOCUMENTS_BUCKET =
+  process.env.DOCUMENTS_BUCKET ?? 'townofwiley-documents-storage-818904800844';
 const STATIC_SITE_BUCKET = process.env.STATIC_SITE_BUCKET ?? 'townofwiley-static-site';
 
 const SECTION_RULES = {

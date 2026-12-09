@@ -48,7 +48,7 @@ Most clerks **never need this**. IT uses it for bulk GraphQL or troubleshooting.
 
 | Link                                                                                                                                                                | What it is                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [AppSync Queries — Gen 1 production CMS API `j7b2…`](https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/j7b2x3sh7rcezekekkxxiak7hi/v1/queries) | Direct GraphQL against CMS models when IT needs the AWS console. Same URL as **Open content editor** under **Advanced (IT)** on `/admin`. |
+| [AppSync Queries — production CMS API `okoh3…`](https://us-east-2.console.aws.amazon.com/appsync/home?region=us-east-2#/okoh3v23ord33kuggsg3p5n4sm/v1/queries) | Direct GraphQL against CMS models when IT needs the AWS console. Same URL as **Open content editor** under **Advanced (IT)** on `/admin`. |
 
 **Clerks:** use task cards on `/admin` → **Edit content**. Do not edit in the AWS console unless IT asks you to.
 
@@ -81,7 +81,7 @@ All routine website content is edited directly on **https://townofwiley.gov/admi
 
 The admin page also shows whether the public website is reading saved content (the status banner and **Force Refresh Live CMS Content** button at the top). **Email forwarding** is edited only on `/admin` — residents never see those settings.
 
-IT may occasionally use the AppSync Queries console for the production API `j7b2x3sh7rcezekekkxxiak7hi` (link under **Advanced (IT)** on `/admin`). Clerks should not need it for day-to-day work.
+IT may occasionally use the AppSync Queries console for the production API `okoh3v23ord33kuggsg3p5n4sm` (link under **Advanced (IT)** on `/admin`). Clerks should not need it for day-to-day work.
 
 **Do not** try to edit the website from:
 

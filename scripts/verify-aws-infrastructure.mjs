@@ -86,7 +86,11 @@ const skipEnv =
   (hostingIsS3CloudFront && !args.includes('--check-amplify'));
 
 const expectedLogRetentionDays = manifest.cloudWatch?.logRetentionDays ?? 1;
-const appsyncApiId = manifest.appsync?.apiId ?? 'j7b2x3sh7rcezekekkxxiak7hi';
+const appsyncApiId = manifest.appsync?.apiId ?? 'okoh3v23ord33kuggsg3p5n4sm';
+const documentsBucketName =
+  (manifest.s3Buckets ?? []).find((bucket) =>
+    String(bucket.name ?? '').includes('documents-storage'),
+  )?.name ?? 'townofwiley-documents-storage-818904800844';
 const amplifyBackendLogGroups = manifest.cloudWatch?.amplifyBackendLogGroups ?? [
   '/aws/lambda/amplify-townofwiley-main--UpdateRolesWithIDPFuncti-1Z2Jfsrc9zLF',
 ];
@@ -251,9 +255,9 @@ if (!skipAmplify) {
       pass(`Amplify buildSpec pins Node ${manifest.amplify.nodeVersion}`);
     }
     const headers = app.app.customHeaders ?? '';
-    if (!headers.includes('townofwiley-documents-storage-main')) {
+    if (!headers.includes(documentsBucketName)) {
       warn(
-        'Amplify customHeaders CSP missing townofwiley-documents-storage-main — run npm run amplify:sync-headers',
+        `Amplify customHeaders CSP missing ${documentsBucketName} — run npm run amplify:sync-headers`,
       );
     } else {
       pass('Amplify customHeaders include live documents bucket hostname');
