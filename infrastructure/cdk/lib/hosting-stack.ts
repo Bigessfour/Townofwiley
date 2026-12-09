@@ -14,6 +14,11 @@ export interface HostingStackProps extends cdk.StackProps {
   certificate: acm.ICertificate;
   /** Aliases attached to CloudFront (must be free of other distributions). */
   aliases: string[];
+  /**
+   * CMS documents bucket (clerk PDFs). Served same-origin at /documents/* via OAC
+   * so residents never depend on Cognito-signed *.s3.us-east-2.amazonaws.com URLs.
+   */
+  documentsBucketName?: string;
 }
 
 export class HostingStack extends cdk.Stack {
@@ -49,6 +54,10 @@ export class HostingStack extends cdk.Stack {
 function handler(event) {
   var request = event.request;
   var uri = request.uri;
+  // CMS PDFs are a separate CloudFront origin — never rewrite to index.html.
+  if (uri.indexOf('/documents/') === 0) {
+    return request;
+  }
   if (uri.endsWith('/')) {
     request.uri += 'index.html';
   } else if (!uri.includes('.')) {
@@ -78,6 +87,35 @@ function handler(event) {
       },
     });
 
+    // PDFs are embedded in the /news newsletter iframe — DENY would block same-origin frames.
+    const documentsResponseHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
+      this,
+      'DocumentsSecurityHeaders',
+      {
+        responseHeadersPolicyName: `tow-documents-headers-${cdk.Aws.ACCOUNT_ID}`,
+        comment: 'CMS PDFs: allow same-origin iframe for newsletter viewer',
+        securityHeadersBehavior: {
+          contentTypeOptions: { override: true },
+          frameOptions: { frameOption: cloudfront.HeadersFrameOption.SAMEORIGIN, override: true },
+          referrerPolicy: {
+            referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+            override: true,
+          },
+          strictTransportSecurity: {
+            accessControlMaxAge: cdk.Duration.seconds(31536000),
+            includeSubdomains: true,
+            override: true,
+          },
+          xssProtection: { protection: true, modeBlock: true, override: true },
+        },
+      },
+    );
+
+    const documentsBucketName =
+      props.documentsBucketName ?? `townofwiley-documents-storage-${cdk.Aws.ACCOUNT_ID}`;
+    const documentsBucket = s3.Bucket.fromBucketName(this, 'DocumentsBucket', documentsBucketName);
+    const documentsOrigin = origins.S3BucketOrigin.withOriginAccessControl(documentsBucket);
+
     this.distribution = new cloudfront.Distribution(this, 'Distribution', {
       comment: 'Town of Wiley static site',
       defaultRootObject: 'index.html',
@@ -98,6 +136,17 @@ function handler(event) {
             eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
           },
         ],
+      },
+      additionalBehaviors: {
+        // Same-origin PDFs: https://townofwiley.gov/documents/... → documents bucket keys.
+        '/documents/*': {
+          origin: documentsOrigin,
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+          responseHeadersPolicy: documentsResponseHeadersPolicy,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+          compress: true,
+        },
       },
       errorResponses: [
         { httpStatus: 403, responseHttpStatus: 200, responsePagePath: '/index.html', ttl: cdk.Duration.minutes(1) },

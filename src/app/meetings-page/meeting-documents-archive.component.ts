@@ -164,20 +164,25 @@ export class MeetingDocumentsArchiveComponent {
       return;
     }
 
-    try {
-      const resolvedEntries = await Promise.all(
-        entries.map(async ([id, href]) => {
-          const resolvedHref = await this.documentUploadService.resolveDocumentHref(href);
-          return [id, resolvedHref] as const;
-        }),
-      );
-      this.resolvedHrefs.set(Object.fromEntries(resolvedEntries));
-      this.hrefResolutionError.set(false);
-    } catch (error) {
-      console.error('Failed to resolve meeting document links:', error);
-      this.resolvedHrefs.set({});
-      this.hrefResolutionError.set(true);
-    }
+    const resolved: Record<string, string> = {};
+    let anyFailed = false;
+
+    await Promise.all(
+      entries.map(async ([id, href]) => {
+        try {
+          resolved[id] = await this.documentUploadService.resolveDocumentHref(href);
+        } catch (error) {
+          anyFailed = true;
+          console.error('Failed to resolve meeting document link:', id, error);
+          // Keep the original href (often storage:…) so the card still lists;
+          // Open may fail until refresh, but one bad file must not blank the archive.
+          resolved[id] = href;
+        }
+      }),
+    );
+
+    this.resolvedHrefs.set(resolved);
+    this.hrefResolutionError.set(anyFailed);
   }
 
   private scrollToFragment(fragment: string): void {

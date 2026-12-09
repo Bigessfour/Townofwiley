@@ -49,6 +49,7 @@ import {
   applyPostNoticeAttachmentDefaults,
   clerkTaskFormFields,
   defaultDynamicFormValues,
+  ClerkFormGuidanceError,
   formValuesToMutationInput,
   recordToFormValues,
   type ClerkFormFieldDefinition,
@@ -112,7 +113,9 @@ export class CmsClerkRecordEditorComponent implements OnInit {
   protected readonly submitting = signal(false);
   protected readonly deleting = signal(false);
   protected readonly submitResult = signal<string | null>(null);
-  protected readonly submitError = signal<string | null>(null);
+  /** Soft next-step guidance (missing field, etc.) — not an error state. */
+  protected readonly submitGuidance = signal<string | null>(null);
+  protected readonly guidanceFieldName = signal<string | null>(null);
   protected readonly loadError = signal<string | null>(null);
   protected readonly orderedList = signal<Record<string, unknown>[]>([]);
   protected readonly reordering = signal(false);
@@ -416,7 +419,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       const options = this.editorOptions();
       this.editingId.set(null);
       this.submitResult.set(null);
-      this.submitError.set(null);
+      this.clearSubmitFeedback();
       this.loadError.set(null);
       this.lastSavedId.set(null);
       this.lastSavedFormValues.set({});
@@ -473,10 +476,18 @@ export class CmsClerkRecordEditorComponent implements OnInit {
   }
 
   protected updateField(fieldName: string, value: string | boolean): void {
+    if (this.guidanceFieldName() === fieldName) {
+      this.submitGuidance.set(null);
+      this.guidanceFieldName.set(null);
+    }
     this.formValues.update((current) => {
       const next = { ...current, [fieldName]: value };
       return this.taskId() === 'post-notice' ? applyPostNoticeAttachmentDefaults(next) : next;
     });
+  }
+
+  protected fieldNeedsAttention(fieldName: string): boolean {
+    return this.guidanceFieldName() === fieldName;
   }
 
   protected numberToFieldValue(value: number | null): string {
@@ -511,7 +522,9 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     this.fileUploadError.set(null);
     await this.staffAuth.refreshSession();
     if (!this.staffAuth.isStaff()) {
-      this.fileUploadError.set('Sign in at /admin/login before uploading files.');
+      this.fileUploadError.set(
+        'Next step: sign in at /admin/login, then choose the file again to upload.',
+      );
       inputEl.value = '';
       return;
     }
@@ -519,7 +532,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     const sectionId = field.uploadSectionId?.trim();
     if (!sectionId) {
       this.fileUploadError.set(
-        'This upload field is missing a section id. Ask IT to fix the form configuration.',
+        'Next step: call Town Hall / IT — this upload box is missing its folder setting.',
       );
       inputEl.value = '';
       return;
@@ -540,10 +553,10 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     } catch (error: unknown) {
       const detail =
         error instanceof Error && error.message.trim()
-          ? error.message.trim()
+          ? `Next step: ${error.message.trim()}`
           : field.uploadValue === 'publicUrl'
-            ? 'Photo upload failed. Sign in again, then choose the photo once more (do not paste temporary S3 links).'
-            : 'Upload failed. Try again or paste the file code manually.';
+            ? 'Next step: sign in again, then choose the photo once more (do not paste temporary S3 links).'
+            : 'Next step: try the upload again, or paste the storage file code manually.';
       this.fileUploadError.set(detail);
     } finally {
       this.fileUploadingField.set(null);
@@ -564,7 +577,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
 
     this.editingId.set(null);
     this.submitResult.set(null);
-    this.submitError.set(null);
+    this.clearSubmitFeedback();
     this.lastSavedId.set(null);
     this.lastSavedFormValues.set({});
     this.commitFormValues(
@@ -597,7 +610,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     }
     this.editingId.set(id);
     this.submitResult.set(null);
-    this.submitError.set(null);
+    this.clearSubmitFeedback();
     this.lastSavedId.set(null);
     this.lastSavedFormValues.set({});
     const values = recordToFormValues(this.fields(), record);
@@ -606,7 +619,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     if (typeof hero === 'string' && isEphemeralCmsAssetUrl(hero)) {
       values['heroImageUrl'] = '';
       this.fileUploadError.set(
-        'The saved homepage photo used a temporary link. Choose the photo again from this computer, then Save.',
+        'Next step: choose the homepage photo again from this computer, then click Save. The previous link was temporary and cannot be used.',
       );
     }
     this.commitFormValues(values, true);
@@ -691,7 +704,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     }
 
     this.reordering.set(true);
-    this.submitError.set(null);
+    this.clearSubmitFeedback();
     try {
       await this.genericModel.reorderRecords(active.model, updates);
       this.orderedList.set(reordered);
@@ -701,7 +714,10 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     } catch (err: unknown) {
       this.orderedList.set(this.orderedRecords());
       const msg = err instanceof Error ? err.message : '';
-      this.submitError.set(msg || 'Could not save the new order. Try again.');
+      this.submitGuidance.set(
+        msg ||
+          'Next step: try moving the item again. If it still does not stick, sign in at /admin/login and retry.',
+      );
       throw err;
     } finally {
       this.reordering.set(false);
@@ -739,14 +755,16 @@ export class CmsClerkRecordEditorComponent implements OnInit {
 
     await this.staffAuth.refreshSession();
     if (!this.staffAuth.isStaff()) {
-      this.submitError.set('Sign in at /admin/login before saving changes.');
+      this.showSaveGuidance(
+        'Next step: sign in at /admin/login, then drag the list again to save the new order.',
+      );
       return;
     }
 
     try {
       await this.persistOrderedList(reordered);
     } catch {
-      // persistOrderedList already sets submitError
+      // persistOrderedList already sets submitGuidance
     }
   }
 
@@ -758,7 +776,9 @@ export class CmsClerkRecordEditorComponent implements OnInit {
 
     await this.staffAuth.refreshSession();
     if (!this.staffAuth.isStaff()) {
-      this.submitError.set('Sign in at /admin/login before saving changes.');
+      this.showSaveGuidance(
+        'Next step: sign in at /admin/login, then return here and click Save to website.',
+      );
       return;
     }
 
@@ -768,7 +788,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
 
     this.submitting.set(true);
     this.submitResult.set(null);
-    this.submitError.set(null);
+    this.clearSubmitFeedback();
 
     try {
       const rawInput = formValuesToMutationInput(
@@ -853,13 +873,21 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       this.lastSavedId.set(savedId);
       this.lastSavedFormValues.set(savedFormSnapshot);
     } catch (err: unknown) {
+      if (err instanceof ClerkFormGuidanceError) {
+        this.showSaveGuidance(err.message, err.fieldName);
+        return;
+      }
       const msg =
         err instanceof Error
           ? err.message
           : typeof err === 'object' && err !== null && 'message' in err
             ? String((err as { message?: unknown }).message)
             : '';
-      this.submitError.set(msg || 'Could not save. Try signing in again.');
+      this.showSaveGuidance(
+        msg
+          ? `Next step: ${msg} If that does not help, sign in at /admin/login and try Save again.`
+          : 'Next step: sign in at /admin/login, then click Save to website again.',
+      );
     } finally {
       this.submitting.set(false);
     }
@@ -873,13 +901,18 @@ export class CmsClerkRecordEditorComponent implements OnInit {
     }
 
     if (this.isProtectedDeleteTarget(active.model, id)) {
-      this.submitError.set(this.deleteBlockedReason() ?? 'This record cannot be deleted.');
+      this.showSaveGuidance(
+        this.deleteBlockedReason() ??
+          'Next step: edit the text on this row and Save instead of deleting it.',
+      );
       return;
     }
 
     await this.staffAuth.refreshSession();
     if (!this.staffAuth.isStaff()) {
-      this.submitError.set('Sign in at /admin/login before deleting content.');
+      this.showSaveGuidance(
+        'Next step: sign in at /admin/login before deleting content.',
+      );
       return;
     }
 
@@ -897,7 +930,7 @@ export class CmsClerkRecordEditorComponent implements OnInit {
 
     this.deleting.set(true);
     this.submitResult.set(null);
-    this.submitError.set(null);
+    this.clearSubmitFeedback();
 
     try {
       const deletedId = await this.genericModel.deleteRecord(active.model, id);
@@ -909,10 +942,42 @@ export class CmsClerkRecordEditorComponent implements OnInit {
       this.startNewRecord();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '';
-      this.submitError.set(msg || 'Could not delete. Try signing in again.');
+      this.showSaveGuidance(
+        msg ||
+          'Next step: sign in at /admin/login, then try Delete again. Or turn off Show on website and Save to hide the item instead.',
+      );
     } finally {
       this.deleting.set(false);
     }
+  }
+
+  private clearSubmitFeedback(): void {
+    this.submitGuidance.set(null);
+    this.guidanceFieldName.set(null);
+  }
+
+  private showSaveGuidance(message: string, fieldName?: string | null): void {
+    this.submitGuidance.set(message);
+    this.guidanceFieldName.set(fieldName ?? null);
+    if (fieldName) {
+      queueMicrotask(() => this.focusGuidedField(fieldName));
+    }
+  }
+
+  private focusGuidedField(fieldName: string): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const id = this.fieldInputId(fieldName);
+    const root = document.getElementById(id);
+    if (!root) {
+      return;
+    }
+    root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const focusable = root.matches('input, textarea, select, [contenteditable="true"]')
+      ? root
+      : root.querySelector<HTMLElement>('input, textarea, select, [contenteditable="true"]');
+    focusable?.focus();
   }
 
   private isProtectedDeleteTarget(model: string, id: string): boolean {

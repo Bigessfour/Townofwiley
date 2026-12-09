@@ -73,6 +73,7 @@
     "aws:guestbook:decommission": "bash scripts/decommission-hello-from-guestbook-aws.sh decommission",
     "terraform:guestbook:destroy": "bash scripts/terraform-destroy-guestbook.sh --auto-approve",
     "aws:iam:documents-storage": "bash scripts/apply-documents-storage-iam.sh",
+    "aws:cloudfront:documents-origin": "python3 scripts/configure-cloudfront-documents-origin.py",
     "terraform:fmt": "terraform -chdir=infrastructure/terraform fmt -recursive",
     "terraform:town:init": "terraform -chdir=infrastructure/terraform/environments/town-production init -backend-config=backend.hcl",
     "terraform:town:validate": "terraform -chdir=infrastructure/terraform/environments/town-production validate",

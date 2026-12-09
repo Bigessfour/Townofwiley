@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   applyPostNoticeAttachmentDefaults,
   CLERK_TASK_FORM_FIELDS,
+  ClerkFormGuidanceError,
   clerkTaskFormFields,
   clerkTaskHasForm,
   defaultDynamicFormValues,
   formValuesToMutationInput,
+  isBlankClerkFieldText,
   recordToFormValues,
   todayDateInputValue,
 } from './cms-clerk-task-form-fields';
@@ -57,7 +59,18 @@ describe('cms-clerk-task-form-fields', () => {
         },
         'site-settings-1',
       ),
-    ).toThrow(/temporary S3 link/i);
+    ).toThrow(ClerkFormGuidanceError);
+    expect(() =>
+      formValuesToMutationInput(
+        fields,
+        {
+          townName: 'Town of Wiley',
+          heroImageUrl:
+            'https://bucket.s3.amazonaws.com/x.jpg?X-Amz-Signature=abc&X-Amz-Credential=y',
+        },
+        'site-settings-1',
+      ),
+    ).toThrow(/Next step:.*photo again/i);
 
     const cleared = formValuesToMutationInput(
       fields,
@@ -119,6 +132,68 @@ describe('cms-clerk-task-form-fields', () => {
     expect(pdfField?.type).toBe('fileOrUrl');
     expect(pdfField?.uploadSectionId).toBe('newsletter');
     expect(detailField?.type).toBe('richtext');
+    expect(detailField?.label).toBe('Notice message');
+    expect(detailField?.requiredMessage).toMatch(/Notice message/i);
+  });
+
+  it('requires Notice message on short-notice create, but not for newsletter with PDF', () => {
+    const fields = clerkTaskFormFields('post-notice');
+    expect(() =>
+      formValuesToMutationInput(fields, {
+        title: 'Water outage',
+        detail: '',
+        announcementKind: '',
+        attachmentKey: '',
+        date: '2026-12-09',
+        publishStatus: 'published',
+        active: true,
+      }),
+    ).toThrow(ClerkFormGuidanceError);
+    try {
+      formValuesToMutationInput(fields, {
+        title: 'Water outage',
+        detail: '',
+        announcementKind: '',
+        attachmentKey: '',
+        date: '2026-12-09',
+        publishStatus: 'published',
+        active: true,
+      });
+      expect.unreachable('expected guidance');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ClerkFormGuidanceError);
+      expect((err as ClerkFormGuidanceError).fieldName).toBe('detail');
+      expect((err as ClerkFormGuidanceError).message).toMatch(/Next step:.*Notice message/i);
+    }
+
+    expect(
+      isBlankClerkFieldText({ type: 'richtext' }, '<p><br></p>'),
+    ).toBe(true);
+
+    expect(() =>
+      formValuesToMutationInput(fields, {
+        title: 'Water outage',
+        detail: '<p><br></p>',
+        announcementKind: '',
+        attachmentKey: '',
+        date: '2026-12-09',
+        publishStatus: 'published',
+        active: true,
+      }),
+    ).toThrow(/Notice message/i);
+
+    const newsletter = formValuesToMutationInput(fields, {
+      title: 'December Newsletter',
+      detail: '',
+      announcementKind: 'newsletter',
+      attachmentKey: 'documents/newsletter/2026-12-town.pdf',
+      date: '2026-12-09',
+      publishStatus: 'published',
+      active: true,
+    });
+    expect(newsletter.title).toBe('December Newsletter');
+    expect(newsletter.attachmentKey).toBe('documents/newsletter/2026-12-town.pdf');
+    expect(newsletter.detail).toBeUndefined();
   });
 
   it('includes draft and scheduled publish fields on post-notice', () => {
