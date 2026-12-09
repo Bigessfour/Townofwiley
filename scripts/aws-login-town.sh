@@ -1,31 +1,43 @@
 #!/usr/bin/env bash
-# Refresh AWS CLI credentials for Town of Wiley account 570912405222.
-# Preferred agent IAM user: copilot (profile townofwiley). Interactive login also works as steve/bigessfour.
+# Refresh AWS CLI credentials for the official Town of Wiley account 818904800844.
+# Preferred profile: tow (see infrastructure/town-aws-account.json).
 #
 # Usage:
-#   bash scripts/aws-login-town.sh
-#   bash scripts/aws-login-town.sh copilot   # profile townofwiley
-#   bash scripts/aws-login-town.sh steve     # personal IAM user in same account
+#   bash scripts/aws-login-town.sh          # profile tow
+#   bash scripts/aws-login-town.sh tow
+#
+# Legacy personal account 570912405222 (profile steve / steve-personal) is not
+# the Town site account — do not use it for CMS, hosting, or Lambda deploys.
 set -euo pipefail
 
-readonly EXPECTED_ACCOUNT="570912405222"
-WHO="${1:-steve}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+readonly EXPECTED_ACCOUNT="$(
+  python3 -c "import json; print(json.load(open('${REPO_ROOT}/infrastructure/town-aws-account.json'))['accountId'])" 2>/dev/null \
+    || echo "818904800844"
+)"
+WHO="${1:-tow}"
 
 case "$WHO" in
-  copilot | townofwiley)
-    PROFILE="townofwiley"
-    ;;
-  steve | bigessfour)
-    PROFILE="steve"
+  tow | town | townofwiley)
+    PROFILE="tow"
     ;;
   *)
-    echo "Usage: $0 [copilot|steve]" >&2
+    echo "Usage: $0 [tow]" >&2
+    echo "Official Town account is ${EXPECTED_ACCOUNT} via profile tow." >&2
     exit 1
     ;;
 esac
 
 echo "Opening browser login for profile=${PROFILE} (expected account ${EXPECTED_ACCOUNT})…"
-aws login --profile "${PROFILE}"
+if aws sso login --profile "${PROFILE}" 2>/dev/null; then
+  :
+elif command -v aws >/dev/null && aws login --help >/dev/null 2>&1; then
+  aws login --profile "${PROFILE}"
+else
+  echo "Configure SSO for profile ${PROFILE}, then re-run." >&2
+  exit 1
+fi
 
 ACCT="$(aws sts get-caller-identity --profile "${PROFILE}" --query Account --output text)"
 ARN="$(aws sts get-caller-identity --profile "${PROFILE}" --query Arn --output text)"

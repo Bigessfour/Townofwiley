@@ -211,7 +211,8 @@ def load_stream_config_from_env(
     environ: dict[str, str] | None = None,
 ) -> StreamMapperConfig:
     env = environ if environ is not None else os.environ
-    suffix = env.get("CMS_TABLE_SUFFIX", "-j7b2x3sh7rcezekekkxxiak7hi-main").strip()
+    # Gen1 Amplify tables use -{apiId}-NONE (not historical -main). Deploy script derives this.
+    suffix = env.get("CMS_TABLE_SUFFIX", "-okoh3v23ord33kuggsg3p5n4sm-NONE").strip()
     ignored = frozenset(
         item.strip()
         for item in env.get("CMS_AUDIT_IGNORED_MODELS", "").split(",")
@@ -241,9 +242,7 @@ def stream_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
 
         try:
             snapshot_result = publish_public_cms_snapshot_from_env()
-        except (
-            Exception
-        ) as error:  # noqa: BLE001 — stream must not fail after audit writes
+        except Exception as error:  # noqa: BLE001 — stream must not fail after audit writes
             print(json.dumps({"cmsSnapshotPublishError": str(error)}))
 
     return {

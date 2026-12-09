@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readDeployedFunctionUrl } from './deployed-function-urls.mjs';
-import { loadProductionBindings } from './gen1-cms-ssot.mjs';
+import { loadProductionBindings, readProductionAppSyncApiId } from './gen1-cms-ssot.mjs';
 import { envFromLocalSecrets } from './runtime-secret-mappings.mjs';
 
 const libDir = dirname(fileURLToPath(import.meta.url));
@@ -251,15 +251,13 @@ export function buildRuntimeConfigValues(localSecrets, env, options = {}) {
       ? `https://${clerkSetupAwsRegion}.console.aws.amazon.com/`
       : 'https://console.aws.amazon.com/');
   const amplifyBranch = env.AWS_BRANCH?.trim() || env.AMPLIFY_BRANCH?.trim() || 'main';
-  // Compute a good studioUrl / dataManagerUrl for the clerkSetup in runtime-config.js.
-  // If the (legacy) amplifyAppId is the deleted d331voxr1fhoir hosting app, point to current
-  // Gen 2 AppSync console instead of the 404ing Amplify Data manager URL.
+  // Compute studioUrl / dataManagerUrl for clerkSetup. Hosting Amplify app d331… is deleted;
+  // always prefer the Gen 1 AppSync Queries console (okoh3… from bindings SSOT).
+  const productionAppSyncApiId = readProductionAppSyncApiId();
   let computedClerkSetupStudioUrl;
-  if (clerkSetupAmplifyAppId === 'd331voxr1fhoir') {
-    computedClerkSetupStudioUrl = clerkSetupAwsRegion
-      ? `https://${clerkSetupAwsRegion}.console.aws.amazon.com/appsync/home?region=${clerkSetupAwsRegion}#/x7poehudqvamneqni5s6e2cjxy/v1/queries`
-      : clerkSetupAwsConsoleUrl;
-  } else if (clerkSetupAwsRegion && clerkSetupAmplifyAppId) {
+  if (clerkSetupAwsRegion && productionAppSyncApiId) {
+    computedClerkSetupStudioUrl = `https://${clerkSetupAwsRegion}.console.aws.amazon.com/appsync/home?region=${clerkSetupAwsRegion}#/${productionAppSyncApiId}/v1/queries`;
+  } else if (clerkSetupAwsRegion && clerkSetupAmplifyAppId && clerkSetupAmplifyAppId !== 'd331voxr1fhoir') {
     computedClerkSetupStudioUrl = `https://${clerkSetupAwsRegion}.console.aws.amazon.com/amplify/apps/${clerkSetupAmplifyAppId}/branches/${amplifyBranch}/data`;
   } else {
     computedClerkSetupStudioUrl = clerkSetupAwsConsoleUrl;

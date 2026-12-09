@@ -33,7 +33,7 @@ class CmsChangeStreamMapperTests(unittest.TestCase):
     def setUp(self) -> None:
         self.mapper = CmsChangeStreamMapper(
             StreamMapperConfig(
-                table_suffix="-j7b2x3sh7rcezekekkxxiak7hi-main",
+                table_suffix="-okoh3v23ord33kuggsg3p5n4sm-NONE",
                 ignored_models=frozenset({"InternalOnlyModel"}),
             ),
         )
@@ -41,10 +41,18 @@ class CmsChangeStreamMapperTests(unittest.TestCase):
     def test_model_name_from_table(self) -> None:
         self.assertEqual(
             model_name_from_table(
-                "Announcement-j7b2x3sh7rcezekekkxxiak7hi-main",
-                "-j7b2x3sh7rcezekekkxxiak7hi-main",
+                "Announcement-okoh3v23ord33kuggsg3p5n4sm-NONE",
+                "-okoh3v23ord33kuggsg3p5n4sm-NONE",
             ),
             "Announcement",
+        )
+
+    def test_model_name_rejects_wrong_suffix(self) -> None:
+        self.assertIsNone(
+            model_name_from_table(
+                "Announcement-okoh3v23ord33kuggsg3p5n4sm-NONE",
+                "-okoh3v23ord33kuggsg3p5n4sm-main",
+            )
         )
 
     def test_summarize_record_prefers_title(self) -> None:
@@ -53,7 +61,7 @@ class CmsChangeStreamMapperTests(unittest.TestCase):
     def test_maps_modify_event(self) -> None:
         event = {
             "eventName": "MODIFY",
-            "eventSourceARN": "arn:aws:dynamodb:us-east-2:570912405222:table/Announcement-j7b2x3sh7rcezekekkxxiak7hi-main/stream/2026-06-20",
+            "eventSourceARN": "arn:aws:dynamodb:us-east-2:818904800844:table/Announcement-okoh3v23ord33kuggsg3p5n4sm-NONE/stream/2026-06-20",
             "dynamodb": {
                 "NewImage": {
                     "id": {"S": "notice-1"},
@@ -77,7 +85,7 @@ class CmsChangeStreamMapperTests(unittest.TestCase):
     def test_ignores_configured_models(self) -> None:
         event = {
             "eventName": "INSERT",
-            "eventSourceARN": "arn:aws:dynamodb:us-east-2:570912405222:table/InternalOnlyModel-j7b2x3sh7rcezekekkxxiak7hi-main/stream/2026-06-20",
+            "eventSourceARN": "arn:aws:dynamodb:us-east-2:818904800844:table/InternalOnlyModel-okoh3v23ord33kuggsg3p5n4sm-NONE/stream/2026-06-20",
             "dynamodb": {"NewImage": {"id": {"S": "alias-1"}}},
         }
         self.assertIsNone(self.mapper.map_event(event))

@@ -139,10 +139,11 @@
         "authType": "NONE",
         "required": false
       },
-      "functionUrlEndpoint": "https://n56zrl5abadacge5zph43oxzsi0nhhsd.lambda-url.us-east-2.on.aws/",
+      "functionUrlEndpoint": "https://fv7lwgoutsgl3zftgckuhtvkyq0asnfc.lambda-url.us-east-2.on.aws/",
       "deployScript": "scripts/deploy-cms-change-notifier.py",
       "required": false,
-      "notes": "DynamoDB stream audit log + staff GET /recent; publishes cms-snapshot.json + cms-revision.json on public model changes"
+      "notes": "DynamoDB stream audit log + staff GET /recent; publishes cms-snapshot.json + cms-revision.json on public model changes",
+      "accountId": "818904800844"
     },
     {
       "functionName": "TownOfWileyCommunityCalendar",
